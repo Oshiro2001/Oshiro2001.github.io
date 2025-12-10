@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema Blockchain - Gestión de Inventarios Mayoristas</title>
+    <title>Sistema Blockchain - Gestión de Inventarios Mayoristas (v16.0 - Logout & Final)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -12,8 +13,8 @@
         }
 
         :root {
-            --primary: #667eea;
-            --secondary: #764ba2;
+            --primary: #667eea; /* Morado/Azul */
+            --secondary: #764ba2; /* Morado Oscuro */
             --success: #28a745;
             --warning: #ffc107;
             --danger: #dc3545;
@@ -37,6 +38,54 @@
             overflow: hidden;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
+        
+        /* LOGIN STYLES */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        #login-form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            width: 350px;
+        }
+
+        #login-form-container h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        #login-form-container input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        #login-form-container button {
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        #login-form-container button:hover {
+            background: #1e7e34;
+        }
 
         /* Header */
         .header {
@@ -51,6 +100,20 @@
         .header h1 {
             font-size: 1.8em;
             font-weight: 700;
+        }
+        
+        .logout-btn {
+            background: #ffc107;
+            color: var(--dark);
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+        .logout-btn:hover {
+            opacity: 0.8;
         }
 
         .header-info {
@@ -87,6 +150,12 @@
             color: var(--primary);
             border-bottom: 3px solid var(--primary);
         }
+        
+        /* Restricción de acceso visual */
+        .restricted {
+            display: none !important;
+        }
+
 
         /* Content Area */
         .content {
@@ -179,6 +248,7 @@
         .data-table th, .data-table td {
             padding: 12px 15px;
             text-align: left;
+            font-size: 0.9em;
         }
 
         .data-table tbody tr:nth-child(even) {
@@ -189,142 +259,6 @@
             background: #e9ecef;
         }
 
-        /* Buttons */
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin: 5px;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--secondary);
-            transform: translateY(-2px);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-
-        .btn-warning {
-            background: var(--warning);
-            color: #333;
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            color: white;
-        }
-
-        /* Forms */
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #495057;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-            font-size: 1em;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-        }
-
-        /* Blockchain Transaction */
-        .blockchain-block {
-            background: #2c3e50;
-            color: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 15px 0;
-            font-family: 'Courier New', monospace;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .blockchain-block::before {
-            content: '⛓️';
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            font-size: 2em;
-            opacity: 0.3;
-        }
-
-        .block-hash {
-            color: #3498db;
-            word-break: break-all;
-            font-size: 0.85em;
-        }
-
-        /* Warehouse Map */
-        .warehouse-grid {
-            display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            gap: 10px;
-            margin: 20px 0;
-            max-width: 600px;
-        }
-
-        .location-cell {
-            aspect-ratio: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #dee2e6;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.75em;
-            font-weight: 600;
-        }
-
-        .location-cell:hover {
-            background: var(--primary);
-            color: white;
-            transform: scale(1.05);
-        }
-
-        .location-cell.occupied {
-            background: #28a745;
-            color: white;
-            border-color: #28a745;
-        }
-
-        .location-cell.optimal {
-            background: var(--warning);
-            color: #333;
-            border-color: var(--warning);
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
         /* Alerts */
         .alert {
             padding: 15px 20px;
@@ -333,6 +267,11 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            cursor: pointer; 
+        }
+        
+        .alert:hover {
+            opacity: 0.9;
         }
 
         .alert-success {
@@ -340,6 +279,14 @@
             color: #155724;
             border-left: 4px solid #28a745;
         }
+        
+        /* Estilo para Caducidad Corta o Bloqueo */
+        .alert-block { 
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
 
         .alert-warning {
             background: #fff3cd;
@@ -382,8 +329,8 @@
             background: #dc3545;
             color: white;
         }
-
-        /* Chart Placeholder */
+        
+        /* Chart Placeholder for Reports */
         .chart-container {
             background: #f8f9fa;
             border: 2px dashed #dee2e6;
@@ -396,1227 +343,1469 @@
             align-items: center;
             justify-content: center;
         }
-
-        /* Loading Spinner */
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid var(--primary);
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
+        
+        /* Mini Chart CSS for Dashboard */
+        .mini-chart {
+            width: 100%;
+            height: 50px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 5px;
+            background-color: var(--primary);
+            animation: growUp 1s ease-out forwards;
+        }
+        
+        @keyframes growUp {
+            from { height: 0%; }
+        }
+        
+        /* Bar Chart for PDF Report */
+        .pdf-chart-container {
+            width: 80%;
             margin: 20px auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        /* MAPA DE ALMACEN MEJORADO */
+        .warehouse-grid {
+            /* Mantiene la estructura para que se vea como un grid */
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 5x5 Grid */
+            gap: 10px;
+            margin: 20px auto; /* Centrar */
+            max-width: 650px; 
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .location-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.75em;
+            font-weight: 600;
+            position: relative; 
+            box-shadow: 0 0 5px rgba(0,0,0,0.05);
+            background: #e9ecef; /* Fondo base Vacio (Gris claro) */
+        }
+        
+        .location-cell.occupied {
+            background: #d4edda; /* Verde claro */
+            border-color: var(--success);
+            color: #155724;
+        }
+        
+        /* Estilo para bloques con riesgo (se superpone al occupied) */
+        .location-cell.risk {
+            background: #f8d7da; /* Rojo claro */
+            border-color: var(--danger);
+            color: #721c24;
+            animation: pulse-risk 1.5s infinite;
+        }
+        
+        @keyframes pulse-risk {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 5px rgba(220,53,69, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 10px rgba(220,53,69, 0.8); }
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .header {
-                flex-direction: column;
-                text-align: center;
-                gap: 10px;
-            }
-
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .warehouse-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
+        .location-cell.optimal {
+            border-color: var(--warning);
+            box-shadow: 0 0 8px rgba(255, 193, 7, 0.6);
+            background: #fff3cd;
         }
+        
+        /* Tooltip para el mapa */
+        .location-cell[title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 105%; 
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+            z-index: 10;
+            font-size: 0.8em;
+            pointer-events: none; 
+        }
+        
+        /* Botones de acción de inventario */
+        .btn-action {
+             padding: 8px 12px;
+             border: none;
+             border-radius: 4px;
+             cursor: pointer;
+             font-size: 0.9em;
+             font-weight: 600;
+             margin-right: 5px;
+        }
+        
+        .btn-edit { background: var(--info); color: white; }
+        .btn-delete { background: var(--danger); color: white; }
+        
+        /* Elementos restringidos para ciertos roles */
+        .restricted {
+            display: none !important;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #6c757d;
+            font-size: 0.8em;
+            margin-top: 20px;
+            border-top: 1px solid #dee2e6;
+            background: white;
+            border-radius: 0 0 12px 12px;
+        }
+        
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- Header -->
-        <div class="header">
-            <div>
-                <h1>🔗 Sistema Blockchain - Gestión de Inventarios</h1>
-                <p>Universidad Nacional Hermilio Valdizán | Tiendas Mayoristas Huánuco</p>
-            </div>
-            <div class="header-info">
-                <div>Estado: <span class="badge badge-success">ACTIVO</span></div>
-                <div>Nodos Blockchain: 3/3 ✓</div>
-                <div id="currentTime"></div>
-            </div>
+    
+    <div id="login-screen">
+        <div id="login-form-container">
+            <h2>🔐 Acceso al Sistema Blockchain</h2>
+            <p style="color: #6c757d; font-size: 0.9em; margin-bottom: 20px;">Seguridad basada en roles (RF-28)</p>
+            <input type="text" id="username" placeholder="Usuario (Ej: admin / auditor / almacen)" required>
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <button onclick="authenticateUser()">INICIAR SESIÓN</button>
+            <p style="color: #dc3545; font-size: 0.8em; margin-top: 15px;">*Credenciales: [admin/123] [auditor/123] [almacen/123]</p>
         </div>
-
-        <!-- Navigation Tabs -->
-        <div class="nav-tabs">
-            <button class="nav-tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
-            <button class="nav-tab" onclick="showTab('inventory')">📦 Inventario</button>
-            <button class="nav-tab" onclick="showTab('optimization')">📍 Optimización Espacial</button>
-            <button class="nav-tab" onclick="showTab('blockchain')">⛓️ Blockchain</button>
-            <button class="nav-tab" onclick="showTab('compliance')">⚖️ Cumplimiento Legal</button>
-            <button class="nav-tab" onclick="showTab('reports')">📈 Reportes</button>
-        </div>
-
-        <!-- Content Area -->
-        <div class="content">
-            <!-- Dashboard Tab -->
-            <div id="dashboard" class="tab-content active">
-                <h2>Panel de Control General</h2>
-                
-                <div class="dashboard-grid">
-                    <div class="metric-card">
-                        <div class="metric-label">Productos en Inventario</div>
-                        <div class="metric-value">850</div>
-                        <div class="metric-change positive">↑ 12 desde ayer</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Discrepancias Detectadas</div>
-                        <div class="metric-value">2.1%</div>
-                        <div class="metric-change positive">↓ 25.9% vs baseline (28%)</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Tiempo Localización Promedio</div>
-                        <div class="metric-value">8.2 min</div>
-                        <div class="metric-change positive">↓ 13.8 min vs manual (22 min)</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Índice de Cumplimiento</div>
-                        <div class="metric-value">96%</div>
-                        <div class="metric-change positive">COMPLIANT ✓</div>
-                    </div>
+    </div>
+    
+    <div id="main-system-container" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <div>
+                    <h1>🔗 Sistema Blockchain - Gestión de Inventarios</h1>
+                    <p>Universidad Nacional Hermilio Valdizán | Tiendas Mayoristas Huánuco</p>
                 </div>
-
-                <h3>Alertas Activas</h3>
-                <div class="alert alert-warning">
-                    ⚠️ <strong>Punto de Reorden:</strong> Producto #234 (Arroz Integral 25kg) tiene 10 unidades restantes
-                </div>
-                <div class="alert alert-success">
-                    ✓ <strong>Verificación Completa:</strong> Auditoría legal ejecutada exitosamente - 95% cumplimiento
-                </div>
-                <div class="alert alert-info">
-                    ℹ️ <strong>Optimización:</strong> 5 productos reubicados automáticamente por algoritmo genético
-                </div>
-
-                <h3>Últimas Transacciones Blockchain</h3>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Timestamp</th>
-                            <th>Tipo</th>
-                            <th>Producto</th>
-                            <th>Cantidad</th>
-                            <th>Hash</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>2025-01-30 14:23:45</td>
-                            <td>INV_IN</td>
-                            <td>Arroz Integral 25kg</td>
-                            <td>50 unidades</td>
-                            <td><span class="block-hash">0x7a2f3b...</span></td>
-                            <td><span class="badge badge-success">Confirmado</span></td>
-                        </tr>
-                        <tr>
-                            <td>2025-01-30 14:18:12</td>
-                            <td>INV_OUT</td>
-                            <td>Azúcar Blanca 50kg</td>
-                            <td>30 unidades</td>
-                            <td><span class="block-hash">0x8b3e5c...</span></td>
-                            <td><span class="badge badge-success">Confirmado</span></td>
-                        </tr>
-                        <tr>
-                            <td>2025-01-30 14:05:33</td>
-                            <td>LOC_ASSIGN</td>
-                            <td>Aceite Vegetal 1L</td>
-                            <td>100 unidades</td>
-                            <td><span class="block-hash">0x9c4f6d...</span></td>
-                            <td><span class="badge badge-success">Confirmado</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Inventory Tab -->
-            <div id="inventory" class="tab-content">
-                <h2>Gestión de Inventario</h2>
-                
-                <div style="display: flex; gap: 15px; margin-bottom: 20px;">
-                    <button class="btn btn-primary" onclick="showAddProductForm()">➕ Agregar Producto</button>
-                    <button class="btn btn-success" onclick="registerIncoming()">📥 Registrar Ingreso</button>
-                    <button class="btn btn-warning" onclick="registerOutgoing()">📤 Registrar Salida</button>
-                    <button class="btn btn-danger" onclick="adjustInventory()">🔧 Ajustar Inventario</button>
-                </div>
-
-                <div id="productForm" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-                    <h3>Registrar Nuevo Ingreso</h3>
-                    <div class="form-group">
-                        <label>Producto</label>
-                        <select class="form-control">
-                            <option>Arroz Integral 25kg</option>
-                            <option>Azúcar Blanca 50kg</option>
-                            <option>Aceite Vegetal 1L</option>
-                            <option>Frijol Negro 1kg</option>
-                        </select>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="header-info">
+                        <div>Estado: <span class="badge badge-success" id="userRoleDisplay">ACTIVO (N/A)</span></div>
+                        <div>Nodos Blockchain: 3/3 ✓</div>
+                        <div id="currentTime"></div>
                     </div>
-                    <div class="form-group">
-                        <label>Cantidad</label>
-                        <input type="number" class="form-control" placeholder="Ej: 50">
-                    </div>
-                    <div class="form-group">
-                        <label>Proveedor</label>
-                        <input type="text" class="form-control" placeholder="Nombre del proveedor">
-                    </div>
-                    <div class="form-group">
-                        <label>Documento de Recepción</label>
-                        <input type="text" class="form-control" placeholder="Número de guía/factura">
-                    </div>
-                    <button class="btn btn-primary" onclick="submitTransaction()">✓ Registrar en Blockchain</button>
-                    <button class="btn" onclick="hideForm()">Cancelar</button>
-                </div>
-
-                <h3>Inventario Actual</h3>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Producto</th>
-                            <th>Categoría</th>
-                            <th>Stock</th>
-                            <th>Ubicación</th>
-                            <th>Rotación</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>PRD-001</td>
-                            <td>Arroz Integral 25kg</td>
-                            <td>Granos</td>
-                            <td>120 unidades</td>
-                            <td>A-3-7</td>
-                            <td>2.3x/mes</td>
-                            <td><span class="badge badge-success">Normal</span></td>
-                            <td><button class="btn btn-primary" style="padding: 5px 10px;">Ver</button></td>
-                        </tr>
-                        <tr>
-                            <td>PRD-002</td>
-                            <td>Azúcar Blanca 50kg</td>
-                            <td>Abarrotes</td>
-                            <td>85 unidades</td>
-                            <td>B-2-4</td>
-                            <td>1.8x/mes</td>
-                            <td><span class="badge badge-success">Normal</span></td>
-                            <td><button class="btn btn-primary" style="padding: 5px 10px;">Ver</button></td>
-                        </tr>
-                        <tr>
-                            <td>PRD-003</td>
-                            <td>Aceite Vegetal 1L</td>
-                            <td>Aceites</td>
-                            <td>210 unidades</td>
-                            <td>C-1-2</td>
-                            <td>3.1x/mes</td>
-                            <td><span class="badge badge-success">Normal</span></td>
-                            <td><button class="btn btn-primary" style="padding: 5px 10px;">Ver</button></td>
-                        </tr>
-                        <tr>
-                            <td>PRD-234</td>
-                            <td>Frijol Negro 1kg</td>
-                            <td>Granos</td>
-                            <td>10 unidades</td>
-                            <td>A-4-9</td>
-                            <td>1.2x/mes</td>
-                            <td><span class="badge badge-warning">Bajo Stock</span></td>
-                            <td><button class="btn btn-primary" style="padding: 5px 10px;">Ver</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Optimization Tab -->
-            <div id="optimization" class="tab-content">
-                <h2>Optimización Espacial Inteligente</h2>
-                
-                <div class="dashboard-grid">
-                    <div class="metric-card">
-                        <div class="metric-label">Score Optimización Actual</div>
-                        <div class="metric-value">94/100</div>
-                        <div class="metric-change positive">ÓPTIMO</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Distancia Picking Promedio</div>
-                        <div class="metric-value">28.6m</div>
-                        <div class="metric-change positive">↓ 39.5% vs manual</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Eficiencia Espacial</div>
-                        <div class="metric-value">85.7%</div>
-                        <div class="metric-change positive">↑ 25.5%</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Reubicaciones Sugeridas</div>
-                        <div class="metric-value">5</div>
-                        <div class="metric-change">Pendientes</div>
-                    </div>
-                </div>
-
-                <h3>Mapa del Almacén</h3>
-                <p><em>Verde = Ocupada | Amarillo = Ubicación Óptima Sugerida | Gris = Disponible</em></p>
-                <div class="warehouse-grid">
-                    <div class="location-cell occupied">A1<br>🗄️</div>
-                    <div class="location-cell occupied">A2<br>🗄️</div>
-                    <div class="location-cell optimal">A3<br>⭐</div>
-                    <div class="location-cell">A4</div>
-                    <div class="location-cell">A5</div>
-                    <div class="location-cell occupied">B1<br>🗄️</div>
-                    <div class="location-cell occupied">B2<br>🗄️</div>
-                    <div class="location-cell occupied">B3<br>🗄️</div>
-                    
-                    <div class="location-cell">B4</div>
-                    <div class="location-cell">B5</div>
-                    <div class="location-cell occupied">C1<br>🗄️</div>
-                    <div class="location-cell occupied">C2<br>🗄️</div>
-                    <div class="location-cell">C3</div>
-                    <div class="location-cell">C4</div>
-                    <div class="location-cell optimal">C5<br>⭐</div>
-                    <div class="location-cell occupied">D1<br>🗄️</div>
-                    
-                    <div class="location-cell">D2</div>
-                    <div class="location-cell">D3</div>
-                    <div class="location-cell occupied">D4<br>🗄️</div>
-                    <div class="location-cell">D5</div>
-                    <div class="location-cell">E1</div>
-                    <div class="location-cell occupied">E2<br>🗄️</div>
-                    <div class="location-cell">E3</div>
-                    <div class="location-cell optimal">E4<br>⭐</div>
-                </div>
-
-                <h3>Algoritmo de Optimización - NSGA-II</h3>
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
-                    <p><strong>Objetivos Optimizados:</strong></p>
-                    <ul>
-                        <li>✓ Minimizar distancia de picking: <strong>28.6m promedio</strong> (-39.5%)</li>
-                        <li>✓ Maximizar accesibilidad: <strong>78.9/100</strong> (+50.6%)</li>
-                        <li>✓ Reducir colisiones/incompatibilidades: <strong>0.3 eventos</strong> (-96.6%)</li>
-                        <li>✓ Optimizar utilización espacial: <strong>85.7%</strong> (+25.5%)</li>
-                    </ul>
-                    <p style="margin-top: 15px;"><em>Tiempo de cálculo: 4.3 segundos promedio</em></p>
-                </div>
-
-                <button class="btn btn-primary" style="margin-top: 20px;" onclick="runOptimization()">🔄 Ejecutar Reoptimización</button>
-            </div>
-
-            <!-- Blockchain Tab -->
-            <div id="blockchain" class="tab-content">
-                <h2>Explorador de Blockchain</h2>
-                
-                <div class="dashboard-grid">
-                    <div class="metric-card">
-                        <div class="metric-label">Bloques Totales</div>
-                        <div class="metric-value">1,247</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Transacciones Hoy</div>
-                        <div class="metric-value">143</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Nodos Activos</div>
-                        <div class="metric-value">3/3</div>
-                        <div class="metric-change positive">SINCRONIZADOS</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Latencia Promedio</div>
-                        <div class="metric-value">287ms</div>
-                        <div class="metric-change positive">p95 < 445ms ✓</div>
-                    </div>
-                </div>
-
-                <h3>Últimos Bloques Generados</h3>
-                
-                <div class="blockchain-block">
-                    <strong>Bloque #1247</strong> | Timestamp: 2025-01-30 14:23:45<br>
-                    <strong>Hash:</strong> <span class="block-hash">0x7a2f3b8c9d1e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a</span><br>
-                    <strong>Hash Anterior:</strong> <span class="block-hash">0x6a1f2b7c8d0e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a</span><br>
-                    <strong>Transacciones:</strong> 3 | <strong>Endorsers:</strong> Org1, Org3<br>
-                    <strong>Estado:</strong> <span class="badge badge-success">VALIDADO</span>
-                </div>
-
-                <div class="blockchain-block">
-                    <strong>Bloque #1246</strong> | Timestamp: 2025-01-30 14:18:12<br>
-                    <strong>Hash:</strong> <span class="block-hash">0x6a1f2b7c8d0e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a</span><br>
-                    <strong>Hash Anterior:</strong> <span class="block-hash">0x5a0e1b6c7d9e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a</span><br>
-                    <strong>Transacciones:</strong> 5 | <strong>Endorsers:</strong> Org1, Org2<br>
-                    <strong>Estado:</strong> <span class="badge badge-success">VALIDADO</span>
-                </div>
-
-                <div class="blockchain-block">
-                    <strong>Bloque #1245</strong> | Timestamp: 2025-01-30 14:05:33<br>
-                    <strong>Hash:</strong> <span class="block-hash">0x5a0e1b6c7d9e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a</span><br>
-                    <strong>Hash Anterior:</strong> <span class="block-hash">0x4a9d0b5c6d8e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a</span><br>
-                    <strong>Transacciones:</strong> 2 | <strong>Endorsers:</strong> Org1<br>
-                    <strong>Estado:</strong> <span class="badge badge-success">VALIDADO</span>
-                </div>
-
-                <h3>Arquitectura de Red Blockchain</h3>
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
-                    <p><strong>Hyperledger Fabric 2.5</strong> - Red Permisionada</p>
-                    <ul>
-                        <li><strong>Organización 1:</strong> Tienda Mayorista (Peer0, Peer1) - Endorser Principal</li>
-                        <li><strong>Organización 2:</strong> Entidad Reguladora (Peer0) - Verificación Legal</li>
-                        <li><strong>Organización 3:</strong> Auditor Externo (Peer0) - Validación Independiente</li>
-                        <li><strong>Ordering Service:</strong> Raft Consensus (5 nodos ordenadores)</li>
-                        <li><strong>Canales:</strong> inventory-channel (privado), compliance-channel (regulatorio)</li>
-                    </ul>
-                </div>
-
-                <h3>Contratos Inteligentes Desplegados</h3>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Contrato</th>
-                            <th>Versión</th>
-                            <th>Funciones</th>
-                            <th>Líneas Código</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>InventoryContract</strong></td>
-                            <td>v2.1.3</td>
-                            <td>12 públicas, 5 privadas</td>
-                            <td>847</td>
-                            <td><span class="badge badge-success">ACTIVO</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>ComplianceContract</strong></td>
-                            <td>v1.8.5</td>
-                            <td>8 públicas, 15 privadas</td>
-                            <td>1,234</td>
-                            <td><span class="badge badge-success">ACTIVO</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>TraceabilityContract</strong></td>
-                            <td>v1.5.2</td>
-                            <td>6 públicas, 4 privadas</td>
-                            <td>562</td>
-                            <td><span class="badge badge-success">ACTIVO</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Compliance Tab -->
-            <div id="compliance" class="tab-content">
-                <h2>Verificación de Cumplimiento Legal</h2>
-                
-                <div class="dashboard-grid">
-                    <div class="metric-card">
-                        <div class="metric-label">Índice de Cumplimiento General</div>
-                        <div class="metric-value">96%</div>
-                        <div class="metric-change positive">COMPLIANT ✓</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Verificaciones Automáticas</div>
-                        <div class="metric-value">91%</div>
-                        <div class="metric-change positive">Meta: ≥85%</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Tiempo Auditoría</div>
-                        <div class="metric-value">8.4 hrs</div>
-                        <div class="metric-change positive">↓ 82.5% vs manual</div>
-                    </div>
-                    
-                    <div class="metric-card">
-                        <div class="metric-label">Observaciones Este Mes</div>
-                        <div class="metric-value">1</div>
-                        <div class="metric-change positive">↓ 68% vs promedio</div>
-                    </div>
-                </div>
-
-                <h3>Estado de Verificaciones por Normativa</h3>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Normativa</th>
-                            <th>Verificaciones</th>
-                            <th>Cumplimiento</th>
-                            <th>Última Revisión</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>SUNAT - Comprobantes</strong></td>
-                            <td>1,247 transacciones</td>
-                            <td>100%</td>
-                            <td>2025-01-30 14:23</td>
-                            <td><span class="badge badge-success">COMPLIANT</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Ley 29733 - Protección Datos</strong></td>
-                            <td>450 registros</td>
-                            <td>98%</td>
-                            <td>2025-01-30 12:00</td>
-                            <td><span class="badge badge-success">COMPLIANT</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Control Interno - Segregación</strong></td>
-                            <td>25 usuarios</td>
-                            <td>100%</td>
-                            <td>2025-01-30 08:00</td>
-                            <td><span class="badge badge-success">COMPLIANT</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Ley 27269 - Firmas Digitales</strong></td>
-                            <td>1,247 firmas</td>
-                            <td>100%</td>
-                            <td>2025-01-30 14:23</td>
-                            <td><span class="badge badge-success">COMPLIANT</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>PRODUCE - Trazabilidad</strong></td>
-                            <td>850 productos</td>
-                            <td>95%</td>
-                            <td>2025-01-30 10:30</td>
-                            <td><span class="badge badge-success">COMPLIANT</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Salud y Seguridad Laboral</strong></td>
-                            <td>12 áreas</td>
-                            <td>83%</td>
-                            <td>2025-01-29 16:45</td>
-                            <td><span class="badge badge-warning">REVISAR</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h3>Alertas y Observaciones</h3>
-                <div class="alert alert-warning">
-                    ⚠️ <strong>Observación Menor:</strong> Área de almacenamiento sector D requiere actualización de señalización de seguridad (plazo: 15 días)
-                </div>
-                <div class="alert alert-success">
-                    ✓ <strong>Resolución Exitosa:</strong> Documentación de 2 proveedores completada y verificada
-                </div>
-                <div class="alert alert-info">
-                    ℹ️ <strong>Próxima Auditoría:</strong> Inspección SUNAT programada para 15 de febrero 2025
-                </div>
-
-                <h3>Evidencia Auditable Generada</h3>
-                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
-                    <p><strong>Documentos Automáticos Disponibles:</strong></p>
-                    <ul>
-                        <li>📄 Reporte de Inventario Fiscal (actualizado cada hora)</li>
-                        <li>📄 Trazabilidad Completa por Producto (consulta instantánea)</li>
-                        <li>📄 Registro de Accesos y Modificaciones (blockchain inmutable)</li>
-                        <li>📄 Certificación de Firmas Digitales (validación criptográfica)</li>
-                        <li>📄 Informe de Cumplimiento Normativo (generación automática)</li>
-                    </ul>
-                    <button class="btn btn-primary" style="margin-top: 15px;">📥 Descargar Paquete de Auditoría</button>
-                </div>
-
-                <h3>Contratos Inteligentes de Verificación</h3>
-                <div style="background: #2c3e50; color: white; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 0.85em; margin-top: 20px;">
-                    <strong>ComplianceContract::checkCompliance()</strong><br>
-                    ├─ Verificar trazabilidad SUNAT ✓<br>
-                    ├─ Validar protección datos (Ley 29733) ✓<br>
-                    ├─ Auditar segregación funciones ✓<br>
-                    ├─ Verificar firmas digitales (Ley 27269) ✓<br>
-                    ├─ Validar documentación fiscal ✓<br>
-                    └─ <span style="color: #28a745;">RESULTADO: 96% COMPLIANT</span>
+                    <button class="logout-btn" onclick="logout()">🚪 Salir</button>
                 </div>
             </div>
-
-            <!-- Reports Tab -->
-            <div id="reports" class="tab-content">
-                <h2>Reportes y Análisis</h2>
-                
-                <h3>Reportes Disponibles</h3>
-                <div class="dashboard-grid">
-                    <div class="metric-card" style="cursor: pointer;" onclick="generateReport('inventory')">
-                        <div style="font-size: 2em; margin-bottom: 10px;">📊</div>
-                        <div class="metric-label">Reporte de Inventario</div>
-                        <div style="font-size: 0.85em; margin-top: 8px;">Stock actual, rotación, valorización</div>
+    
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-role-access="admin,auditor,almacen" onclick="showTab('dashboard')">📊 Dashboard</button>
+                <button class="nav-tab" data-role-access="admin,almacen" onclick="showTab('inventory')">📦 Inventario</button>
+                <button class="nav-tab" data-role-access="admin,auditor,almacen" onclick="showTab('optimization')">📍 Optimización Espacial</button>
+                <button class="nav-tab" data-role-access="admin,auditor,almacen" onclick="showTab('blockchain')">⛓️ Blockchain</button>
+                <button class="nav-tab" data-role-access="admin,auditor" onclick="showTab('compliance')">⚖️ Cumplimiento Legal</button>
+                <button class="nav-tab" data-role-access="admin,auditor,almacen" onclick="showTab('reports')">📈 Reportes</button>
+            </div>
+    
+            <div class="content">
+                <div id="dashboard" class="tab-content active">
+                    <h2>Panel de Control General</h2>
+                    
+                    <div class="dashboard-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Productos en Inventario (Unidades Mixtas)</div>
+                            <div class="metric-value" id="totalStockValue">0</div>
+                            <div class="metric-change positive">↑ 12 desde ayer</div>
+                        </div>
+                        
+                        <div class="metric-card" onclick="showLocationInfo('CONFIANZA')" style="cursor: pointer;">
+                            <div class="metric-label">Índice de Confianza del Registro (Y2)</div>
+                            <div class="metric-value" id="confidenceValue">95.4%</div>
+                            <div class="metric-change positive">ALTA CONFIANZA</div>
+                        </div>
+    
+                        <div class="metric-card">
+                            <div class="metric-label">Tiempo Localización Promedio</div>
+                            <div class="metric-value">8.2 min</div>
+                            <div class="metric-change positive">↓ 13.8 min vs manual (22 min)</div>
+                        </div>
+                        
+                        <div class="metric-card" id="criticalAlertsCard" style="border-left-color: var(--danger);">
+                            <div class="metric-label">Alertas Críticas de Riesgo</div>
+                            <div class="metric-value" id="criticalAlertsCount" style="color: var(--danger);">0</div>
+                            <div class="metric-change negative">Nueva Alerta: Caducidad</div>
+                        </div>
+                    </div>
+    
+                    <h3>Alertas Activas (Clic para Corregir)</h3>
+                    <div id="activeAlertsList">
+                        </div>
+                    
+    
+                    <h3>Últimas Transacciones Blockchain</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Tipo</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Hash</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="latestTransactionsBody">
+                             </tbody>
+                    </table>
+                </div>
+    
+                <div id="inventory" class="tab-content">
+                    <h2>Gestión de Inventario</h2>
+                    
+                    <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+                        <button class="btn btn-primary inventory-action" data-action="modify" onclick="showAddProductForm()">➕ Agregar Producto</button>
+                        <button class="btn btn-success inventory-action" data-action="modify" onclick="registerIncoming()">📥 Registrar Ingreso</button>
+                        <button class="btn btn-warning inventory-action" data-action="modify" onclick="registerOutgoing()">📤 Registrar Salida</button>
+                        <button class="btn btn-danger inventory-action" data-action="modify" onclick="adjustInventory()">🔧 Ajustar Inventario</button>
+                        <button class="btn" style="background: var(--info); color: white;" onclick="promptSearchProduct()">🔎 Buscar por ID</button>
+                    </div>
+    
+                    <div id="productForm" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        </div>
+    
+                    <h3>Inventario Actual</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Unidad</th> <th>Ubicación</th>
+                                <th>Rotación</th>
+                                <th>Estado</th>
+                                <th>Caducidad</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            </tbody>
+                    </table>
+                </div>
+    
+                <div id="optimization" class="tab-content">
+                    <h2>Optimización Espacial Inteligente</h2>
+                    
+                    <div class="dashboard-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Score Optimización Actual</div>
+                            <div class="metric-value">94/100</div>
+                            <div class="metric-change positive">ÓPTIMO</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Distancia Picking Promedio</div>
+                            <div class="metric-value">8.2 min</div>
+                            <div class="metric-change positive">↓ 13.8 min vs manual</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Eficiencia Espacial</div>
+                            <div class="metric-value">85.7%</div>
+                            <div class="metric-change positive">↑ 25.5%</div>
+                        </div>
+                        
+                        <div class="metric-card" id="reallocationsCard" onclick="showReallocationDetails()" style="cursor: pointer;">
+                            <div class="metric-label">Reubicaciones Sugeridas</div>
+                            <div class="metric-value" id="reallocationsValue">5</div>
+                            <div class="metric-change">Pendientes</div>
+                        </div>
                     </div>
                     
-                    <div class="metric-card" style="cursor: pointer;" onclick="generateReport('efficiency')">
-                        <div style="font-size: 2em; margin-bottom: 10px;">⚡</div>
-                        <div class="metric-label">Análisis de Eficiencia</div>
-                        <div style="font-size: 0.85em; margin-top: 8px;">KPIs operativos, tendencias</div>
+                    <h3>Ajustes de Priorización</h3>
+                    <div id="prioritySettings" style="background: #f0f4ff; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label>Motivo de Priorización Global (NSGA-II)</label>
+                            <select class="form-control" id="priorityMotive">
+                                <option value="rotation">Rotación/Frecuencia (Estándar)</option>
+                                <option value="expiration">Caducidad Próxima (Priorizar Despacho)</option>
+                                <option value="promo">Promoción/Descuento (Priorizar Despacho)</option>
+                                <option value="fragile">Productos Frágiles (Priorizar Accesibilidad)</option>
+                            </select>
+                        </div>
+                        <p style="font-size: 0.9em; color: #6c757d;">*El algoritmo NSGA-II moverá los productos que cumplen el criterio a la **Golden Zone (A-Zone)** para maximizar la eficiencia de despacho.</p>
+                    </div>
+                    <h3>Mapa del Almacén (Visualización de Estado)</h3>
+                    <p>
+                        <span style="color: #28a745;">&#9632;</span> Ocupado/Normal | 
+                        <span style="color: #f8d7da;">&#9632;</span> **Riesgo/Caducidad** | 
+                        <span style="color: #fff3cd;">&#9632;</span> Óptimo Sugerido 
+                    </p>
+                    <div class="warehouse-grid" id="warehouseMap">
+                        </div>
+    
+                    <h3>Algoritmo de Optimización - NSGA-II</h3>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                        <p><strong>Objetivos Optimizados:</strong></p>
+                        <ul>
+                            <li>✓ Minimizar distancia de picking: <strong>28.6m promedio</strong> (-39.5%)</li>
+                            <li>✓ Maximizar accesibilidad: <strong>78.9/100</strong> (+50.6%)</li>
+                            <li>✓ Reducir colisiones/incompatibilidades: <strong>0.3 eventos</strong> (-96.6%)</li>
+                            <li>✓ Optimizar utilización espacial: <strong>85.7%</strong> (+25.5%)</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><em>Tiempo de cálculo: 4.3 segundos promedio</em></p>
+                    </div>
+    
+                    <button class="btn btn-primary inventory-action" data-action="optimize" onclick="runOptimization()">🔄 Ejecutar Reoptimización</button>
+                </div>
+    
+                <div id="blockchain" class="tab-content">
+                    <h2>Explorador de Blockchain</h2>
+                    
+                    <div class="dashboard-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Bloques Totales</div>
+                            <div class="metric-value">1,247</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Transacciones Hoy</div>
+                            <div class="metric-value">143</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Nodos Activos</div>
+                            <div class="metric-value">3/3</div>
+                            <div class="metric-change positive">SINCRONIZADOS</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Latencia Promedio</div>
+                            <div class="metric-value">287ms</div>
+                            <div class="metric-change positive">p95 &lt; 445ms ✓</div>
+                        </div>
+                    </div>
+    
+                    <h3>Últimos Bloques Generados</h3>
+                    
+                    <div class="blockchain-block">
+                        <strong>Bloque #1247</strong> | Timestamp: 2025-01-30 14:23:45<br>
+                        <strong>Hash:</strong> <span class="block-hash">0x7a2f3b8c9d1e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a</span><br>
+                        <strong>Hash Anterior:</strong> <span class="block-hash">0x6a1f2b7c8d0e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a</span><br>
+                        <strong>Transacciones:</strong> 3 | <strong>Endorsers:</strong> Org1, Org3<br>
+                        <strong>Estado:</strong> <span class="badge badge-success">VALIDADO</span>
+                    </div>
+    
+                    <div class="blockchain-block">
+                        <strong>Bloque #1246</strong> | Timestamp: 2025-01-30 14:18:12<br>
+                        <strong>Hash:</strong> <span class="block-hash">0x6a1f2b7c8d0e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a</span><br>
+                        <strong>Hash Anterior:</strong> <span class="block-hash">0x5a0e1b6c7d9e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a</span><br>
+                        <strong>Transacciones:</strong> 5 | <strong>Endorsers:</strong> Org1, Org2<br>
+                        <strong>Estado:</strong> <span class="badge badge-success">VALIDADO</span>
                     </div>
                     
-                    <div class="metric-card" style="cursor: pointer;" onclick="generateReport('compliance')">
-                        <div style="font-size: 2em; margin-bottom: 10px;">⚖️</div>
-                        <div class="metric-label">Cumplimiento Normativo</div>
-                        <div style="font-size: 0.85em; margin-top: 8px;">Estado legal, auditorías</div>
+                    <h3>Trazabilidad Completa por Producto (Inmutable)</h3>
+                    <div style="background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Ingrese ID de Producto para Trazabilidad:</label>
+                            <input type="text" id="traceId" class="form-control" value="PRD-002" placeholder="Ej: PRD-002">
+                        </div>
+                        <button class="btn btn-info" onclick="viewFullTraceability(document.getElementById('traceId').value)">⛓️ Obtener Historial Completo</button>
+                        <p style="font-size: 0.85em; color: #6c757d; margin-top: 10px;">*Esta función consulta el `TraceabilityContract` y `InventoryContract` para reconstruir la cadena de custodia.</p>
+                    </div>
+    
+                    
+                    <h3>Módulo de Verificación Regulatoria (RID-07)</h3>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                        <p>Simulación: **Organización 2 (Regulador)** verificando trazabilidad de un Ajuste.</p>
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Hash de Transacción (INV_ADJ) a Verificar:</label>
+                            <input type="text" id="auditHash" class="form-control" value="0x7a2f3b8c9d1e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a" placeholder="Ej: 0x7a2f3b...">
+                        </div>
+                        <button class="btn btn-warning" onclick="verifyTransactionAsRegulator()">⚖️ Verificar Trazabilidad (Contrato)</button>
+                        <p style="font-size: 0.85em; color: #6c757d; margin-top: 10px;">*El Smart Contract valida la inmutabilidad y firmas de aprobación (Org1 + Org3).</p>
+                    </div>
+                    <h3>Arquitectura de Red Blockchain</h3>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                        <p><strong>Hyperledger Fabric 2.5</strong> - Red Permisionada</p>
+                        <ul>
+                            <li><strong>Organización 1:</strong> Tienda Mayorista (Peer0, Peer1) - Endorser Principal</li>
+                            <li><strong>Organización 2:</strong> Entidad Reguladora (Peer0) - Verificación Legal</li>
+                            <li><strong>Organización 3:</strong> Auditor Externo (Peer0) - Validación Independiente</li>
+                            <li><strong>Ordering Service:</strong> Raft Consensus (5 nodos ordenadores)</li>
+                            <li><strong>Canales:</strong> inventory-channel (privado), compliance-channel (regulatorio)</li>
+                        </ul>
+                    </div>
+    
+                    <h3>Contratos Inteligentes Desplegados</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Contrato</th>
+                                <th>Versión</th>
+                                <th>Funciones</th>
+                                <th>Líneas Código</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>InventoryContract</strong></td>
+                                <td>v2.1.3</td>
+                                <td>12 públicas, 5 privadas</td>
+                                <td>847</td>
+                                <td><span class="badge badge-success">ACTIVO</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>ComplianceContract</strong></td>
+                                <td>v1.8.5</td>
+                                <td>8 públicas, 15 privadas</td>
+                                <td>1,234</td>
+                                <td><span class="badge badge-success">ACTIVO</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>TraceabilityContract</strong></td>
+                                <td>v1.5.2</td>
+                                <td>6 públicas, 4 privadas</td>
+                                <td>562</td>
+                                <td><span class="badge badge-success">ACTIVO</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+    
+                <div id="compliance" class="tab-content">
+                    <h2>Verificación de Cumplimiento Legal</h2>
+                    
+                    <div class="dashboard-grid">
+                        <div class="metric-card">
+                            <div class="metric-label">Índice de Cumplimiento General</div>
+                            <div class="metric-value">96%</div>
+                            <div class="metric-change positive">COMPLIANT ✓</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Verificaciones Automáticas</div>
+                            <div class="metric-value">91%</div>
+                            <div class="metric-change positive">Meta: ≥85%</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Tiempo Auditoría</div>
+                            <div class="metric-value">8.4 hrs</div>
+                            <div class="metric-change positive">↓ 82.5% vs manual</div>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <div class="metric-label">Observaciones Este Mes</div>
+                            <div class="metric-value" id="complianceObservations">1</div>
+                            <div class="metric-change positive">↓ 68% vs promedio</div>
+                        </div>
+                    </div>
+    
+                    <h3>Estado de Verificaciones por Normativa</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Normativa</th>
+                                <th>Verificaciones</th>
+                                <th>Cumplimiento</th>
+                                <th>Última Revisión</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>SUNAT - Comprobantes</strong></td>
+                                <td>1,247 transacciones</td>
+                                <td>100%</td>
+                                <td>2025-01-30 14:23</td>
+                                <td><span class="badge badge-success">COMPLIANT</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ley 29733 - Protección Datos</strong></td>
+                                <td>450 registros</td>
+                                <td>98%</td>
+                                <td>2025-01-30 12:00</td>
+                                <td><span class="badge badge-success">COMPLIANT</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Control Interno - Segregación</strong></td>
+                                <td>25 usuarios</td>
+                                <td>100%</td>
+                                <td>2025-01-30 08:00</td>
+                                <td><span class="badge badge-success">COMPLIANT</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ley 27269 - Firmas Digitales</strong></td>
+                                <td>1,247 firmas</td>
+                                <td>100%</td>
+                                <td>2025-01-30 14:23</td>
+                                <td><span class="badge badge-success">COMPLIANT</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>PRODUCE - Trazabilidad</strong></td>
+                                <td>850 productos</td>
+                                <td>95%</td>
+                                <td>2025-01-30 10:30</td>
+                                <td><span class="badge badge-success">COMPLIANT</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Salud y Seguridad Laboral</strong></td>
+                                <td>12 áreas</td>
+                                <td>83%</td>
+                                <td>2025-01-29 16:45</td>
+                                <td><span class="badge badge-warning">REVISAR</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+    
+                    <h3>Alertas y Observaciones</h3>
+                    <div id="complianceAlertsListActual">
+                        <div class="alert alert-warning" id="obs-D" onclick="handleAlertClick('OBSERVACION', 'obs-D')">
+                            ⚠️ <strong>Observación Menor:</strong> Área de almacenamiento sector D requiere actualización de señalización de seguridad (plazo: 15 días) **[Clic para Cerrar]**
+                        </div>
+                        
+                        <div class="alert alert-success">
+                            ✓ <strong>Resolución Exitosa:</strong> Documentación de 2 proveedores completada y verificada
+                        </div>
+                        <div class="alert alert-info">
+                            ℹ️ <strong>Próxima Auditoría:</strong> Inspección SUNAT programada para 15 de febrero 2025
+                        </div>
                     </div>
                     
-                    <div class="metric-card" style="cursor: pointer;" onclick="generateReport('blockchain')">
-                        <div style="font-size: 2em; margin-bottom: 10px;">⛓️</div>
-                        <div class="metric-label">Trazabilidad Blockchain</div>
-                        <div style="font-size: 0.85em; margin-top: 8px;">Historial completo, evidencia</div>
+    
+                    <h3>Evidencia Auditable Generada</h3>
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                        <p><strong>Documentos Automáticos Disponibles:</strong></p>
+                        <ul>
+                            <li>📄 Reporte de Inventario Fiscal (actualizado cada hora)</li>
+                            <li>📄 Trazabilidad Completa por Producto (consulta instantánea)</li>
+                            <li>📄 Registro de Accesos y Modificaciones (blockchain inmutable)</li>
+                            <li>📄 Certificación de Firmas Digitales (validación criptográfica)</li>
+                            <li>📄 Informe de Cumplimiento Normativo (generación automática)</li>
+                        </ul>
+                        <button class="btn btn-primary" style="margin-top: 15px;" onclick="exportToPDF()">📥 Descargar Paquete de Auditoría</button>
+                    </div>
+    
+                    <h3>Contratos Inteligentes de Verificación</h3>
+                    <div style="background: #2c3e50; color: white; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 0.85em; margin-top: 20px;">
+                        <strong>ComplianceContract::checkCompliance()</strong><br>
+                        ├─ Verificar trazabilidad SUNAT ✓<br>
+                        ├─ Validar protección datos (Ley 29733) ✓<br>
+                        ├─ Auditar segregación funciones ✓<br>
+                        ├─ Verificar firmas digitales (Ley 27269) ✓<br>
+                        ├─ Validar documentación fiscal ✓<br>
+                        └─ <span style="color: #28a745;">RESULTADO: 96% COMPLIANT</span>
                     </div>
                 </div>
-
-                <h3>Comparativa: Sistema Actual vs. Baseline Manual</h3>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Indicador</th>
-                            <th>Baseline Manual</th>
-                            <th>Sistema Blockchain</th>
-                            <th>Mejora</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Discrepancias de Inventario</strong></td>
-                            <td>28.0%</td>
-                            <td>2.1%</td>
-                            <td><span class="badge badge-success">↓ 92.5%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Tiempo de Localización</strong></td>
-                            <td>22.0 min</td>
-                            <td>8.2 min</td>
-                            <td><span class="badge badge-success">↓ 62.7%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Tiempo de Auditoría</strong></td>
-                            <td>60.0 hrs</td>
-                            <td>8.4 hrs</td>
-                            <td><span class="badge badge-success">↓ 86.0%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Costos Operativos Mensuales</strong></td>
-                            <td>S/. 47,280</td>
+    
+                <div id="reports" class="tab-content">
+                    <h2>Reportes y Análisis</h2>
+                    
+                    <h3>Reportes Disponibles</h3>
+                    <div class="dashboard-grid">
+                        <div class="metric-card" style="cursor: pointer; border-left-color: #007bff;" onclick="generateReport('inventory')">
+                            <div style="font-size: 2em; margin-bottom: 10px;">📊</div>
+                            <div class="metric-label">Reporte de Inventario</div>
+                            <div style="font-size: 0.85em; margin-top: 8px;">Stock actual, rotación, valorización</div>
+                        </div>
+                        
+                        <div class="metric-card" style="cursor: pointer; border-left-color: #28a745;" onclick="generateReport('efficiency')">
+                            <div style="font-size: 2em; margin-bottom: 10px;">⚡</div>
+                            <div class="metric-label">Análisis de Eficiencia</div>
+                            <div style="font-size: 0.85em; margin-top: 8px;">KPIs operativos, tendencias</div>
+                        </div>
+                        
+                        <div class="metric-card" style="cursor: pointer; border-left-color: #ffc107;" onclick="generateReport('compliance')">
+                            <div style="font-size: 2em; margin-bottom: 10px;">⚖️</div>
+                            <div class="metric-label">Cumplimiento Normativo</div>
+                            <div style="font-size: 0.85em; margin-top: 8px;">Estado legal, auditorías</div>
+                        </div>
+                        
+                        <div class="metric-card" style="cursor: pointer; border-left-color: #17a2b8;" onclick="generateReport('blockchain')">
+                            <div style="font-size: 2em; margin-bottom: 10px;">⛓️</div>
+                            <div class="metric-label">Trazabilidad Blockchain</div>
+                            <div style="font-size: 0.85em; margin-top: 8px;">Historial completo, evidencia</div>
+                        </div>
+                    </div>
+    
+                    <h3>Comparativa: Sistema Actual vs. Baseline Manual</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Indicador</th>
+                                <th>Baseline Manual</th>
+                                <th>Sistema Blockchain</th>
+                                <th>Mejora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Discrepancias de Inventario</strong></td>
+                                <td>28.0%</td>
+                                <td>2.1%</td>
+                                <td><span class="badge badge-success">↓ 92.5%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tiempo de Localización</strong></td>
+                                <td>22.0 min</td>
+                                <td>8.2 min</td>
+                                <td><span class="badge badge-success">↓ 62.7%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tiempo de Auditoría</strong></td>
+                                <td>60.0 hrs</td>
+                                <td>8.4 hrs</td>
+                                <td><span class="badge badge-success">↓ 86.0%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Costos Operativos Mensuales</strong></td>
+                                <td>S/. 47,280</td>
                             <td>S/. 18,900</td>
-                            <td><span class="badge badge-success">↓ 60.0%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Observaciones Regulatorias</strong></td>
-                            <td>3.2 por año</td>
-                            <td>1.0 por año</td>
-                            <td><span class="badge badge-success">↓ 68.8%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Multas Anuales</strong></td>
-                            <td>S/. 67,400</td>
-                            <td>S/. 10,100</td>
-                            <td><span class="badge badge-success">↓ 85.0%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Trazabilidad Completa</strong></td>
-                            <td>34%</td>
-                            <td>95%</td>
-                            <td><span class="badge badge-success">↑ 179%</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Eficiencia Operativa</strong></td>
-                            <td>100% (baseline)</td>
-                            <td>142%</td>
-                            <td><span class="badge badge-success">↑ 42.0%</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h3>Impacto Financiero Anual Proyectado</h3>
-                <div class="dashboard-grid">
-                    <div class="metric-card" style="border-left-color: #28a745;">
-                        <div class="metric-label">Reducción de Pérdidas</div>
-                        <div class="metric-value" style="color: #28a745;">S/. 850,000</div>
-                        <div style="font-size: 0.85em; margin-top: 5px;">Por reducción de discrepancias</div>
+                                <td><span class="badge badge-success">↓ 60.0%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Observaciones Regulatorias</strong></td>
+                                <td>3.2 por año</td>
+                                <td>1.0 por año</td>
+                                <td><span class="badge badge-success">↓ 68.8%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Multas Anuales</strong></td>
+                                <td>S/. 67,400</td>
+                                <td>S/. 10,100</td>
+                                <td><span class="badge badge-success">↓ 85.0%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trazabilidad Completa</strong></td>
+                                <td>34%</td>
+                                <td>95%</td>
+                                <td><span class="badge badge-success">↑ 179%</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Eficiencia Operativa</strong></td>
+                                <td>100% (baseline)</td>
+                                <td>142%</td>
+                                <td><span class="badge badge-success">↑ 42.0%</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+    
+                    <h3>Impacto Financiero Anual Proyectado</h3>
+                    <div class="dashboard-grid">
+                        <div class="metric-card" style="border-left-color: #28a745;">
+                            <div class="metric-label">Reducción de Pérdidas</div>
+                            <div class="metric-value" style="color: #28a745;">S/. 850,000</div>
+                            <div style="font-size: 0.85em; margin-top: 5px;">Por reducción de discrepancias</div>
+                        </div>
+                        
+                        <div class="metric-card" style="border-left-color: #28a745;">
+                            <div class="metric-label">Ahorro Operativo</div>
+                            <div class="metric-value" style="color: #28a745;">S/. 340,560</div>
+                            <div style="font-size: 0.85em; margin-top: 5px;">Reducción costos administrativos</div>
+                        </div>
+                        
+                        <div class="metric-card" style="border-left-color: #28a745;">
+                            <div class="metric-label">Reducción de Multas</div>
+                            <div class="metric-value" style="color: #28a745;">S/. 57,300</div>
+                            <div style="font-size: 0.85em; margin-top: 5px;">Mejor cumplimiento normativo</div>
+                        </div>
+                        
+                        <div class="metric-card" style="border-left-color: #667eea; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
+                            <div class="metric-label">BENEFICIO TOTAL ANUAL</div>
+                            <div class="metric-value" style="color: #1b5e20; font-size: 2.5em;">S/. 1,247,860</div>
+                            <div style="font-size: 0.85em; margin-top: 5px; font-weight: 600;">Por tienda mayorista</div>
+                        </div>
                     </div>
-                    
-                    <div class="metric-card" style="border-left-color: #28a745;">
-                        <div class="metric-label">Ahorro Operativo</div>
-                        <div class="metric-value" style="color: #28a745;">S/. 340,560</div>
-                        <div style="font-size: 0.85em; margin-top: 5px;">Reducción costos administrativos</div>
+    
+                    <h3>Gráficos y Visualizaciones</h3>
+                    <div class="chart-container">
+                         <div style="width: 100%; max-width: 500px; text-align: left;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">Evolución de Discrepancias (%)</h4>
+                            <div class="mini-chart" id="discrepancyChart">
+                                </div>
+                            <p style="font-size: 0.8em; color: #6c757d; margin-top: 5px;">
+                                Últimas 10 semanas. El sistema mantiene la discrepancia por debajo del 5%.
+                            </p>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="viewAnalyticDashboards()">Ver Dashboards Analíticos</button>
                     </div>
-                    
-                    <div class="metric-card" style="border-left-color: #28a745;">
-                        <div class="metric-label">Reducción de Multas</div>
-                        <div class="metric-value" style="color: #28a745;">S/. 57,300</div>
-                        <div style="font-size: 0.85em; margin-top: 5px;">Mejor cumplimiento normativo</div>
+    
+                    <h3>Exportar Reportes</h3>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="exportToPDF()">📄 Exportar PDF</button>
+                        <button class="btn btn-success" onclick="exportToExcel()">📊 Exportar Excel</button>
+                        <button class="btn btn-warning" onclick="exportToCSV()">📋 Exportar CSV</button>
+                        <button class="btn" style="background: #17a2b8; color: white;" onclick="sendByEmail()">📧 Enviar por Email</button>
                     </div>
-                    
-                    <div class="metric-card" style="border-left-color: #667eea; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);">
-                        <div class="metric-label">BENEFICIO TOTAL ANUAL</div>
-                        <div class="metric-value" style="color: #1b5e20; font-size: 2.5em;">S/. 1,247,860</div>
-                        <div style="font-size: 0.85em; margin-top: 5px; font-weight: 600;">Por tienda mayorista</div>
-                    </div>
-                </div>
-
-                <h3>Gráficos y Visualizaciones</h3>
-                <div class="chart-container">
-                    <div style="text-align: center;">
-                        <div style="font-size: 3em; margin-bottom: 15px;">📈</div>
-                        <p style="font-size: 1.1em; color: #6c757d;">
-                            <strong>Gráficos Interactivos Disponibles</strong><br>
-                            <em style="font-size: 0.9em;">Evolución temporal de KPIs, análisis predictivo, dashboards personalizables</em>
-                        </p>
-                        <button class="btn btn-primary" style="margin-top: 15px;">Ver Dashboards Analíticos</button>
-                    </div>
-                </div>
-
-                <h3>Exportar Reportes</h3>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
-                    <button class="btn btn-primary" onclick="exportToPDF()">📄 Exportar PDF</button>
-                    <button class="btn btn-success" onclick="exportToExcel()">📊 Exportar Excel</button>
-                    <button class="btn btn-warning" onclick="exportToCSV()">📋 Exportar CSV</button>
-                    <button class="btn" style="background: #17a2b8; color: white;" onclick="sendByEmail()">📧 Enviar por Email</button>
                 </div>
             </div>
+             <footer>
+                © 2025 Sistema de Gestión de Inventario Mayorista. Desarrollado para la tesis de la Universidad Nacional Hermilio Valdizán.
+            </footer>
         </div>
     </div>
 
-    <script>
-        // Clock Update
-        function updateTime() {
-            const now = new Date();
-            const timeString = now.toLocaleString('es-PE', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-            document.getElementById('currentTime').textContent = timeString;
-        }
-        setInterval(updateTime, 1000);
-        updateTime();
 
-        // Tab Navigation
+    <script>
+        // --- CORE SYSTEM DATA & UTILITIES ---
+        
+        // CORRECCIÓN CRÍTICA: Fecha del sistema dinámica (Fecha actual)
+        const SIMULATED_DATE = new Date(); 
+        
+        let currentUserRole = null; // Variable global para el rol
+        
+        let products = [
+            // PRD-002: Configuramos la fecha para que esté en riesgo (< 30 días respecto a la fecha actual)
+            {id: 'PRD-001', name: 'Arroz Integral 25kg', category: 'Granos', stock: 120, unit: 'Kg', location: 'A1', rotation: 2.3, status: 'Normal', expirationDate: '2026-06-30', weight: 25, fragile: false},
+            {id: 'PRD-002', name: 'Azúcar Blanca 50kg', category: 'Abarrotes', stock: 85, unit: 'Kg', location: 'A2', rotation: 1.8, status: 'Normal', expirationDate: '2025-12-30', weight: 50, fragile: false}, 
+            {id: 'PRD-003', name: 'Aceite Vegetal 1L', category: 'Aceites', stock: 210, unit: 'Litros', location: 'C1', rotation: 3.1, status: 'Normal', expirationDate: '2026-04-15', weight: 1, fragile: true},
+            {id: 'PRD-234', name: 'Frijol Negro 1kg', category: 'Granos', stock: 10, unit: 'Kg', location: 'D1', rotation: 1.2, status: 'Bajo Stock', expirationDate: '2027-02-28', weight: 1, fragile: false},
+            {id: 'PRD-901', name: 'Leche Evaporada', category: 'Lácteos', stock: 200, unit: 'Latas', location: 'B1', rotation: 1.5, status: 'Normal', expirationDate: '2026-08-01', weight: 0.5, fragile: true},
+            {id: 'PRD-902', name: 'Conservas Atún', category: 'Enlatados', stock: 500, unit: 'Latas', location: 'B2', rotation: 4.0, status: 'Normal', expirationDate: '2026-10-01', weight: 1, fragile: false},
+            {id: 'PRD-904', name: 'Fideos 1Kg', category: 'Granos', stock: 300, unit: 'Kg', location: 'C2', rotation: 2.5, status: 'Normal', expirationDate: '2026-09-01', weight: 1, fragile: false},
+            {id: 'PRD-905', name: 'Refrescos', category: 'Bebidas', stock: 800, unit: 'Litros', location: 'E1', rotation: 5.0, status: 'Normal', expirationDate: '2026-07-01', weight: 0.5, fragile: false}, 
+        ];
+        let nextNewId = 1000; 
+        
+        // Simplificación de GOLDEN_ZONES para coincidir con la celda (Ej: A1)
+        const GOLDEN_ZONES = ['A1', 'A3', 'C5', 'E4']; 
+        
+        let transactions = [];
+        
+        let manualAdjustmentsCount = 5;
+        let totalTransactions = 1247;
+        let errorRate = 0.005; 
+        let reallocationCount = 5; 
+        let discrepancyHistory = [2.5, 3.1, 2.8, 2.1, 1.9, 2.2, 3.5, 2.9, 2.6, 2.1];
+        let legalObservationResolved = false;
+        
+        // Simulación de Trazabilidad Blockchain
+        function generateBlockchainTxHash(data) {
+             const dataString = JSON.stringify(data) + new Date().toISOString();
+             return typeof CryptoJS !== 'undefined' ? CryptoJS.SHA256(dataString).toString().substring(0, 15) : '0x' + Math.random().toString(16).substring(2, 17);
+        }
+        
+        function addTransaction(type, product, quantity, hash) {
+            transactions.unshift({
+                timestamp: new Date().toLocaleTimeString('es-PE'),
+                type: type,
+                productName: product.name,
+                quantity: quantity,
+                hash: hash
+            });
+            if (transactions.length > 5) {
+                 transactions.pop();
+            }
+            renderLatestTransactions();
+        }
+        
+        function renderLatestTransactions() {
+            const tbody = document.getElementById('latestTransactionsBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            transactions.forEach(tx => {
+                 const status = '<span class="badge badge-success">Confirmado</span>';
+                 tbody.innerHTML += `
+                    <tr>
+                        <td>${tx.timestamp}</td>
+                        <td>${tx.type}</td>
+                        <td>${tx.productName.substring(0, 20)}...</td>
+                        <td>${tx.quantity}</td>
+                        <td><span class="block-hash">${tx.hash}...</span></td>
+                        <td>${status}</td>
+                    </tr>
+                 `;
+            });
+        }
+
+
+        // --- UTILITIES ---
+        function getDaysUntilExpiration(expirationDate) {
+            const today = SIMULATED_DATE; 
+            const expDate = new Date(expirationDate);
+            // Normalizar fechas a medianoche para cálculo preciso de días
+            today.setHours(0, 0, 0, 0);
+            expDate.setHours(0, 0, 0, 0);
+            
+            const diffTime = expDate.getTime() - today.getTime();
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // Lógica para detectar Caducidad Próxima
+        function getProductStatus(stock, expirationDate) {
+            const diffDays = getDaysUntilExpiration(expirationDate);
+            
+            if (diffDays <= 30 && diffDays > 0) {
+                return 'Caducidad Próxima';
+            }
+            if (diffDays <= 0) { // Producto Vencido
+                 return 'VENCIDO';
+            }
+            if (stock < 20) {
+                return 'Bajo Stock';
+            }
+            return 'Normal';
+        }
+
+        function calculateConfidenceIndex() {
+            const manualRate = manualAdjustmentsCount / totalTransactions;
+            const rawConfidence = 1 - (manualRate * 0.5 + errorRate * 0.5);
+            return (rawConfidence * 100).toFixed(1) + '%';
+        }
+
+        // --- NAVIGATION & RBAC ENFORCEMENT ---
+        
+        function applyRoleRestrictions() {
+            // 1. Restricciones en la navegación (Tabs)
+            document.querySelectorAll('.nav-tab').forEach(button => {
+                const requiredRoles = button.getAttribute('data-role-access');
+                if (requiredRoles !== 'all' && !requiredRoles.includes(currentUserRole)) {
+                    button.classList.add('restricted');
+                } else {
+                    button.classList.remove('restricted');
+                }
+            });
+            
+            // 2. Restricciones en las acciones de Inventario (Botones)
+            document.querySelectorAll('.inventory-action').forEach(button => {
+                 const action = button.getAttribute('data-action');
+                 
+                 let requiredForAction = ['admin'];
+                 if (action === 'modify') { requiredForAction = ['admin', 'almacen']; }
+                 if (action === 'optimize') { requiredForAction = ['admin']; }
+                 
+                 if (!requiredForAction.includes(currentUserRole)) {
+                     button.classList.add('restricted');
+                 } else {
+                     button.classList.remove('restricted');
+                 }
+            });
+
+            // 3. Ocultar/mostrar botones de acción en la tabla (Edición/Borrado)
+            renderInventoryTable();
+
+            // 4. Actualizar display del rol
+            const roleDisplay = document.getElementById('userRoleDisplay');
+            if (roleDisplay) {
+                roleDisplay.textContent = `ACTIVO (${currentUserRole.toUpperCase()})`;
+            }
+        }
+        
         function showTab(tabId) {
-            // Hide all tabs
+            const targetButton = document.querySelector(`.nav-tab[onclick*="${tabId}"]`);
+            
+            // Bloqueo de acceso si la pestaña está restringida
+            if (targetButton && targetButton.classList.contains('restricted')) {
+                alert(`❌ ACCESO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no tiene permisos para acceder a esta sección.`);
+                return;
+            }
+
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
             });
             
-            // Remove active from all nav tabs
             document.querySelectorAll('.nav-tab').forEach(tab => {
                 tab.classList.remove('active');
             });
             
-            // Show selected tab
-            document.getElementById(tabId).classList.add('active');
-            
-            // Activate corresponding nav tab
-            event.target.classList.add('active');
-        }
-
-        // Product Inventory Data Storage
-        let products = [
-            {id: 'PRD-001', name: 'Arroz Integral 25kg', category: 'Granos', stock: 120, location: 'A-3-7', rotation: 2.3, status: 'Normal'},
-            {id: 'PRD-002', name: 'Azúcar Blanca 50kg', category: 'Abarrotes', stock: 85, location: 'B-2-4', rotation: 1.8, status: 'Normal'},
-            {id: 'PRD-003', name: 'Aceite Vegetal 1L', category: 'Aceites', stock: 210, location: 'C-1-2', rotation: 3.1, status: 'Normal'},
-            {id: 'PRD-234', name: 'Frijol Negro 1kg', category: 'Granos', stock: 10, location: 'A-4-9', rotation: 1.2, status: 'Bajo Stock'}
-        ];
-
-        let transactions = [];
-        let blockchainBlocks = [];
-
-        // Generate Product ID
-        function generateProductId() {
-            const timestamp = Date.now();
-            const random = Math.floor(Math.random() * 1000);
-            return `PRD-${timestamp.toString().slice(-4)}${random}`;
-        }
-
-        // Generate Blockchain Hash
-        function generateHash() {
-            const chars = '0123456789abcdef';
-            let hash = '0x';
-            for (let i = 0; i < 64; i++) {
-                hash += chars[Math.floor(Math.random() * chars.length)];
+            const selectedContent = document.getElementById(tabId);
+            if (selectedContent) {
+                 selectedContent.classList.add('active');
             }
-            return hash;
+            
+            if (targetButton) {
+                 targetButton.classList.add('active');
+            }
+            
+            // Lógica de carga para secciones clave
+            if (tabId === 'optimization' || tabId === 'dashboard') {
+                 checkIntelligentRecommendations(); 
+                 if (tabId === 'optimization') renderWarehouseMap(); 
+            }
         }
-
-        // Render Inventory Table
+        
+        // --- RENDER FUNCTIONS ---
+        
         function renderInventoryTable() {
-            const tbody = document.querySelector('#inventory .data-table tbody');
+            const tbody = document.querySelector('#inventoryTableBody');
+            if (!tbody) return; 
+            
             tbody.innerHTML = '';
             
+            // Determinar si el usuario tiene permiso para editar/borrar en la tabla
+            const canModify = currentUserRole === 'admin' || currentUserRole === 'almacen';
+
             products.forEach(product => {
-                const badgeClass = product.status === 'Bajo Stock' ? 'badge-warning' : 'badge-success';
+                product.status = getProductStatus(product.stock, product.expirationDate); 
+                
+                let badgeClass = 'badge-success';
+                if (product.status === 'Bajo Stock') {
+                    badgeClass = 'badge-warning';
+                } else if (product.status === 'Caducidad Próxima' || product.status === 'VENCIDO') {
+                    badgeClass = 'badge-danger';
+                }
+
+                const actions = canModify ? `
+                    <button class="btn-action btn-edit" onclick="editProductDetails('${product.id}')">Editar</button>
+                    <button class="btn-action btn-delete" onclick="deleteProduct('${product.id}')">Borrar</button>
+                ` : 'N/A';
+                
                 const row = `
                     <tr>
                         <td>${product.id}</td>
                         <td>${product.name}</td>
                         <td>${product.category}</td>
-                        <td>${product.stock} unidades</td>
+                        <td>${product.stock}</td>
+                        <td>${product.unit}</td> 
                         <td>${product.location}</td>
                         <td>${product.rotation}x/mes</td>
                         <td><span class="badge ${badgeClass}">${product.status}</span></td>
-                        <td><button class="btn btn-primary" style="padding: 5px 10px;" onclick="viewProduct('${product.id}')">Ver</button></td>
+                        <td>${product.expirationDate} (${getDaysUntilExpiration(product.expirationDate)} días)</td>
+                        <td>${actions}</td>
                     </tr>
                 `;
                 tbody.innerHTML += row;
             });
+            
+            updateDashboardMetrics(); 
         }
 
-        // Form Functions
+        function renderActiveAlerts() {
+            const alertsContainer = document.getElementById('activeAlertsList');
+            if (!alertsContainer) return;
+
+            alertsContainer.innerHTML = '';
+            let criticalAlertCount = 0;
+
+            products.filter(p => p.status === 'Caducidad Próxima' || p.status === 'VENCIDO').forEach(p => {
+                const days = getDaysUntilExpiration(p.expirationDate);
+                const statusText = p.status === 'VENCIDO' ? 'VENCIDO' : `caduca en **${days} días**`;
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-danger';
+                alertDiv.setAttribute('onclick', `handleAlertClick('CADUCIDAD', '${p.id}')`);
+                alertDiv.innerHTML = `❌ <strong>Caducidad Crítica:</strong> Producto ${p.id} (${p.name}) ${statusText}. Reubicación inmediata.`;
+                alertsContainer.appendChild(alertDiv);
+                criticalAlertCount++;
+            });
+
+            products.filter(p => p.status === 'Bajo Stock').forEach(p => {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-warning';
+                alertDiv.setAttribute('onclick', `handleAlertClick('REORDEN', '${p.id}')`);
+                alertDiv.innerHTML = `⚠️ <strong>Punto de Reorden:</strong> Producto ${p.id} (${p.name}) tiene **${p.stock} ${p.unit}** restantes`;
+                alertsContainer.appendChild(alertDiv);
+                criticalAlertCount++;
+            });
+            
+            if (!legalObservationResolved) {
+                 const alertDiv = document.createElement('div');
+                 alertDiv.className = 'alert alert-warning';
+                 alertDiv.setAttribute('id', 'obs-D-dash'); 
+                 alertDiv.setAttribute('onclick', `handleAlertClick('OBSERVACION_DASH', 'obs-D')`);
+                 alertDiv.innerHTML = '⚠️ <strong>Observación Legal (Área D):</strong> Requiere actualización de señalización. **[Clic para Corregir]**';
+                 alertsContainer.appendChild(alertDiv);
+                 criticalAlertCount++;
+            }
+            
+            if (reallocationCount > 0) {
+                 const alertDiv = document.createElement('div');
+                 alertDiv.className = 'alert alert-info';
+                 alertDiv.setAttribute('onclick', `handleAlertClick('OPTIMIZACION', '${reallocationCount}')`);
+                 alertDiv.innerHTML = `ℹ️ <strong>Optimización:</strong> **${reallocationCount} productos** con reubicaciones sugeridas.`;
+                 alertsContainer.appendChild(alertDiv);
+            }
+            
+             const fraudAlertDiv = document.createElement('div');
+             fraudAlertDiv.className = 'alert alert-danger';
+             fraudAlertDiv.innerHTML = '🚨 <strong>RIESGO DE FRAUDE (IA):</strong> El usuario "Almacén" registra 3 ajustes manuales en 2 horas. Nivel de Riesgo Operacional: **ALTO**.';
+             alertsContainer.appendChild(fraudAlertDiv);
+             criticalAlertCount++; 
+
+             const totalActionableAlerts = products.filter(p => p.status !== 'Normal').length + (legalObservationResolved ? 0 : 1) + (reallocationCount > 0 ? 1 : 0);
+            
+             if (totalActionableAlerts === 0) { 
+                  const alertDiv = document.createElement('div');
+                  alertDiv.className = 'alert alert-success';
+                  alertDiv.innerHTML = '✅ **Gestión Perfecta:** No hay alertas críticas de stock ni caducidad, y no hay optimizaciones pendientes. ¡Sistema en estado óptimo!';
+                  alertsContainer.appendChild(alertDiv);
+             }
+
+
+        }
+        
+        function renderDiscrepancyChart() {
+            const chartElement = document.getElementById('discrepancyChart');
+            if (!chartElement) return;
+
+            chartElement.innerHTML = '';
+            const maxDiscrepancy = Math.max(...discrepancyHistory, 5); 
+
+            discrepancyHistory.forEach((value, index) => {
+                const height = (value / maxDiscrepancy) * 100; 
+                const color = value > 3.0 ? 'var(--warning)' : 'var(--success)';
+                const bar = document.createElement('div');
+                
+                bar.style.cssText = `
+                    position: absolute;
+                    bottom: 0;
+                    left: ${index * 10}% ;
+                    width: 8%;
+                    background-color: ${color};
+                    height: ${height}%;
+                    transition: height 0.5s;
+                    margin-left: 1%;
+                    cursor: pointer;
+                `;
+                bar.title = `Semana ${index + 1}: ${value}% Discrepancia`;
+                chartElement.appendChild(bar);
+            });
+        }
+        
+        function updateDashboardMetrics() {
+            const totalStockCount = products.reduce((sum, p) => p.stock, 0); 
+            
+            const criticalProductAlerts = products.filter(p => p.status !== 'Normal').length;
+            const legalAlerts = legalObservationResolved ? 0 : 1;
+            const totalActionableAlerts = criticalProductAlerts + legalAlerts + (reallocationCount > 0 ? 1 : 0);
+
+            const metricsCards = document.querySelectorAll('.metric-value');
+            if (metricsCards[0]) metricsCards[0].textContent = totalStockCount;
+            document.getElementById('confidenceValue').textContent = calculateConfidenceIndex();
+            
+            const criticalAlertsCard = document.querySelector('#criticalAlertsCard .metric-value');
+            if (criticalAlertsCard) {
+                criticalAlertsCard.textContent = totalActionableAlerts + 1; 
+                criticalAlertsCard.style.color = totalActionableAlerts > 0 ? 'var(--danger)' : 'var(--primary)';
+                document.querySelector('#criticalAlertsCard').style.borderLeftColor = totalActionableAlerts > 0 ? 'var(--danger)' : 'var(--primary)';
+            }
+            
+            document.getElementById('reallocationsValue').textContent = reallocationCount;
+             
+            renderActiveAlerts();
+            renderDiscrepancyChart();
+            renderLatestTransactions();
+        }
+
+        // CORRECCIÓN CRÍTICA: RENDERIZADO DEL MAPA
+        function renderWarehouseMap() {
+             const mapContainer = document.getElementById('warehouseMap');
+             if (!mapContainer) return;
+
+             mapContainer.innerHTML = '';
+             
+             // Generar celdas de A1 a E5
+             const rowChars = ['A', 'B', 'C', 'D', 'E'];
+             const colNums = [1, 2, 3, 4, 5];
+             const locationIds = [];
+             rowChars.forEach(row => colNums.forEach(col => locationIds.push(row + col)));
+             
+             // Iterar las 25 celdas del mapa
+             locationIds.forEach(cellId => {
+                 let cellClass = '';
+                 let cellTitle = `${cellId}: Vacío`;
+                 let cellContent = cellId;
+                 
+                 // Buscar el producto cuya ubicación coincide exactamente con la etiqueta simple de la celda
+                 const product = products.find(p => p.location === cellId); 
+                 
+                 if (product) {
+                      cellClass += ' occupied';
+                      cellTitle = `${cellId}: ${product.id} | ${product.name} (${product.stock} ${product.unit}) - Estado: ${product.status}`;
+                      cellContent = `${cellId}<br>📦`;
+
+                      if (product.status !== 'Normal') {
+                          cellClass += ' risk';
+                          cellContent = `${cellId}<br>⚠️`;
+                      }
+                 }
+                 
+                 // Aplicar Golden Zone
+                 if (GOLDEN_ZONES.some(zone => zone.includes(cellId))) {
+                      cellClass += ' optimal';
+                      cellTitle = `[GOLDEN ZONE] ${cellTitle}`;
+                 }
+                 
+                 // Renderizar la celda con las clases y contenido
+                 mapContainer.innerHTML += `<div class="location-cell ${cellClass}" title="${cellTitle}">${cellContent}</div>`;
+             });
+        }
+        
+        // --- INVENTORY MANAGEMENT FUNCTIONS (Mantenidas) ---
+
         function showAddProductForm() {
-            document.getElementById('productForm').style.display = 'block';
-            document.getElementById('productForm').innerHTML = `
-                <h3>Registrar Nuevo Ingreso</h3>
-                <div class="form-group">
-                    <label>Nombre del Producto</label>
-                    <input type="text" id="productName" class="form-control" placeholder="Ej: Arroz Integral 25kg">
-                </div>
-                <div class="form-group">
-                    <label>Categoría</label>
-                    <select id="productCategory" class="form-control">
-                        <option>Granos</option>
-                        <option>Abarrotes</option>
-                        <option>Aceites</option>
-                        <option>Lácteos</option>
-                        <option>Bebidas</option>
-                        <option>Enlatados</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Cantidad</label>
-                    <input type="number" id="productQuantity" class="form-control" placeholder="Ej: 50" min="1">
-                </div>
-                <div class="form-group">
-                    <label>Proveedor</label>
-                    <input type="text" id="productSupplier" class="form-control" placeholder="Nombre del proveedor">
-                </div>
-                <div class="form-group">
-                    <label>Documento de Recepción</label>
-                    <input type="text" id="productReceipt" class="form-control" placeholder="Número de guía/factura">
-                </div>
-                <button class="btn btn-primary" onclick="submitTransaction()">✓ Registrar en Blockchain</button>
+             // Bloqueo RBAC
+             if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no puede modificar el catálogo.`);
+                 return;
+             }
+             
+             document.getElementById('productForm').style.display = 'block';
+             document.getElementById('productForm').innerHTML = `
+                <h3>Registrar Nuevo Producto Maestro</h3>
+                <p style="font-size: 0.9em; color: gray;">*Esto crea el registro en el catálogo. Use 'Registrar Ingreso' para añadir stock.</p>
+                <div class="form-group"><label>ID del Producto</label><input type="text" id="productIdNew" class="form-control" placeholder="Ej: PRD-999" required></div>
+                <div class="form-group"><label>Nombre del Producto</label><input type="text" id="productNameNew" class="form-control" placeholder="Ej: Harina de Trigo 50kg" required></div>
+                <div class="form-group"><label>Categoría</label><select id="productCategoryNew" class="form-control"><option>Granos</option><option>Abarrotes</option><option>Aceites</option><option>Lácteos</option><option>Bebidas</option><option>Enlatados</option></select></div>
+                <div class="form-group"><label>Unidad de Medida</label><select id="productUnitNew" class="form-control" required><option>Kg</option><option>Litros</option><option>Unidades</option><option>Cajas</option><option>Latas</option></select></div>
+                <button class="btn btn-primary" onclick="submitNewProduct()">✓ Crear Producto Maestro</button>
                 <button class="btn" onclick="hideForm()">Cancelar</button>
             `;
         }
-
-        function hideForm() {
-            document.getElementById('productForm').style.display = 'none';
+        
+        function submitNewProduct() {
+             if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO.`);
+                 return;
+             }
+             
+             const id = document.getElementById('productIdNew').value.toUpperCase().trim();
+             const name = document.getElementById('productNameNew').value;
+             const category = document.getElementById('productCategoryNew').value;
+             const unit = document.getElementById('productUnitNew').value;
+             
+             if (!id || !name || products.find(p => p.id === id)) {
+                 alert('❌ ID inválido, vacío o ya existe.');
+                 return;
+             }
+             
+             const newProduct = {
+                 id: id,
+                 name: name,
+                 category: category,
+                 stock: 0,
+                 unit: unit,
+                 location: 'PENDIENTE',
+                 rotation: 0.0,
+                 expirationDate: 'N/A',
+                 status: 'SIN STOCK'
+             };
+             products.push(newProduct);
+             
+             alert(`✅ Producto Maestro ${id} (${name}) creado. Ahora registre un Ingreso para añadir stock.`);
+             hideForm();
+             renderInventoryTable();
         }
 
         function registerIncoming() {
-            showAddProductForm();
+             if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no puede registrar ingresos.`);
+                 return;
+             }
+             
+             const id = prompt('📥 ID del Producto a Ingresar Stock (Ej: PRD-001):', 'PRD-001').toUpperCase().trim();
+             const product = products.find(p => p.id === id);
+
+             if (!product) {
+                 alert('❌ Producto no encontrado. Cree el producto maestro primero con "Agregar Producto".');
+                 return;
+             }
+             
+             const quantity = parseInt(prompt(`Ingrese la cantidad de stock a añadir para ${product.name} (${product.unit}):`, '100'));
+             if (isNaN(quantity) || quantity <= 0) {
+                 alert('❌ Cantidad inválida.');
+                 return;
+             }
+             
+             const expiryDate = prompt(`Ingrese la nueva Fecha de Caducidad (YYYY-MM-DD) para este Lote:`, '2027-12-31');
+             if (!expiryDate || !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) {
+                 alert('❌ Formato de fecha inválido.');
+                 return;
+             }
+             
+             product.stock += quantity;
+             product.expirationDate = expiryDate;
+             product.location = 'A1'; // Simplificado a celda A1
+             product.status = getProductStatus(product.stock, product.expirationDate);
+             
+             const txHash = generateBlockchainTxHash({type: 'INV_IN', id: id, quantity: quantity});
+             addTransaction('INV_IN', product, quantity, txHash);
+             alert(`✅ Ingreso de ${quantity} ${product.unit} registrado con éxito.\nHash de Transacción (Blockchain): ${txHash}`);
+             
+             renderInventoryTable();
+             checkIntelligentRecommendations(); // Volver a chequear si se requiere optimización
         }
 
         function registerOutgoing() {
-            const productName = prompt('Ingrese nombre del producto para salida:');
-            if (!productName) return;
-            
-            const product = products.find(p => p.name.toLowerCase().includes(productName.toLowerCase()));
-            if (!product) {
-                alert('❌ Producto no encontrado');
-                return;
-            }
-            
-            const quantity = parseInt(prompt(`Stock actual: ${product.stock}\nCantidad a retirar:`));
-            if (!quantity || quantity <= 0) return;
-            
-            if (quantity > product.stock) {
-                alert('❌ Cantidad supera el stock disponible');
-                return;
-            }
-            
-            // Update stock
-            product.stock -= quantity;
-            product.status = product.stock < 20 ? 'Bajo Stock' : 'Normal';
-            
-            // Create blockchain transaction
-            const txHash = generateHash();
-            const transaction = {
-                timestamp: new Date().toLocaleString('es-PE'),
-                type: 'INV_OUT',
-                product: product.name,
-                quantity: quantity,
-                hash: txHash.substring(0, 10) + '...',
-                status: 'Confirmado'
-            };
-            transactions.unshift(transaction);
-            
-            renderInventoryTable();
-            updateDashboardMetrics();
-            alert(`✓ Salida Registrada\n\nProducto: ${product.name}\nCantidad: ${quantity}\nStock restante: ${product.stock}\nHash: ${txHash.substring(0, 16)}...`);
+             if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no puede registrar salidas.`);
+                 return;
+             }
+             
+             const id = prompt('📤 ID del Producto para Registrar Salida (Ej: PRD-003):', 'PRD-003').toUpperCase().trim();
+             const product = products.find(p => p.id === id);
+
+             if (!product || product.stock === 0) {
+                 alert('❌ Producto no encontrado o stock agotado.');
+                 return;
+             }
+             
+             const quantity = parseInt(prompt(`Ingrese la cantidad de stock a retirar para ${product.name} (Max: ${product.stock} ${product.unit}):`, '10'));
+             if (isNaN(quantity) || quantity <= 0 || quantity > product.stock) {
+                 alert('❌ Cantidad de salida inválida o supera el stock disponible.');
+                 return;
+             }
+             
+             product.stock -= quantity;
+             product.status = getProductStatus(product.stock, product.expirationDate);
+             
+             const txHash = generateBlockchainTxHash({type: 'INV_OUT', id: id, quantity: quantity});
+             addTransaction('INV_OUT', product, quantity, txHash);
+             alert(`✅ Salida de ${quantity} ${product.unit} registrada con éxito.\nHash de Transacción (Blockchain): ${txHash}`);
+             
+             renderInventoryTable();
         }
 
         function adjustInventory() {
-            const productName = prompt('Ingrese nombre del producto a ajustar:');
-            if (!productName) return;
-            
-            const product = products.find(p => p.name.toLowerCase().includes(productName.toLowerCase()));
+            if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no puede ajustar inventario.`);
+                 return;
+             }
+             
+            const id = prompt('🔧 ID del Producto a Ajustar (Ej: PRD-234):', 'PRD-234').toUpperCase().trim();
+            const product = products.find(p => p.id === id);
+
             if (!product) {
-                alert('❌ Producto no encontrado');
+                alert('❌ Producto no encontrado.');
                 return;
             }
             
-            const newStock = parseInt(prompt(`Stock actual: ${product.stock}\nNuevo stock:`));
-            if (newStock === null || newStock < 0) return;
-            
-            const reason = prompt('Motivo del ajuste:') || 'Ajuste manual';
-            
-            const oldStock = product.stock;
-            product.stock = newStock;
-            product.status = product.stock < 20 ? 'Bajo Stock' : 'Normal';
-            
-            const txHash = generateHash();
-            const transaction = {
-                timestamp: new Date().toLocaleString('es-PE'),
-                type: 'INV_ADJ',
-                product: product.name,
-                quantity: `${oldStock} → ${newStock}`,
-                hash: txHash.substring(0, 10) + '...',
-                status: 'Confirmado'
-            };
-            transactions.unshift(transaction);
-            
-            renderInventoryTable();
-            updateDashboardMetrics();
-            alert(`✓ Ajuste Registrado\n\nProducto: ${product.name}\nStock anterior: ${oldStock}\nStock nuevo: ${newStock}\nMotivo: ${reason}\nHash: ${txHash.substring(0, 16)}...`);
-        }
-
-        function submitTransaction() {
-            const name = document.getElementById('productName').value;
-            const category = document.getElementById('productCategory').value;
-            const quantity = parseInt(document.getElementById('productQuantity').value);
-            const supplier = document.getElementById('productSupplier').value;
-            const receipt = document.getElementById('productReceipt').value;
-            
-            if (!name || !quantity || !supplier) {
-                alert('❌ Por favor complete todos los campos obligatorios');
+            const netChange = parseInt(prompt(`Ajuste para ${product.name} (Stock actual: ${product.stock}).\nIngrese el valor NETO a SUMAR o RESTAR (Ej: -5, +10):`, '-5'));
+            if (isNaN(netChange)) {
+                alert('❌ Valor de ajuste inválido.');
                 return;
             }
-            
-            // Check if product exists
-            let product = products.find(p => p.name === name);
-            
-            if (product) {
-                // Update existing product
-                product.stock += quantity;
-                product.status = product.stock < 20 ? 'Bajo Stock' : 'Normal';
-            } else {
-                // Create new product
-                const locations = ['A-1-1', 'A-2-3', 'A-3-7', 'B-1-5', 'B-2-4', 'C-1-2', 'C-3-8', 'D-2-6'];
-                product = {
-                    id: generateProductId(),
-                    name: name,
-                    category: category,
-                    stock: quantity,
-                    location: locations[Math.floor(Math.random() * locations.length)],
-                    rotation: (Math.random() * 3 + 0.5).toFixed(1),
-                    status: quantity < 20 ? 'Bajo Stock' : 'Normal'
-                };
-                products.push(product);
+
+            if (product.stock + netChange < 0) {
+                 alert('❌ ERROR: El ajuste no puede resultar en stock negativo.');
+                 return;
             }
             
-            // Create blockchain transaction
-            const txHash = generateHash();
-            const transaction = {
-                timestamp: new Date().toLocaleString('es-PE'),
-                type: 'INV_IN',
-                product: name,
-                quantity: quantity + ' unidades',
-                hash: txHash.substring(0, 10) + '...',
-                status: 'Confirmado'
-            };
-            transactions.unshift(transaction);
+            product.stock += netChange;
+            product.status = getProductStatus(product.stock, product.expirationDate);
             
-            // Update dashboard
+            const action = netChange > 0 ? 'AÑADIDO' : 'REDUCIDO';
+            const reason = prompt('Ingrese el motivo del ajuste (Mermas, Conteo, Robo):', 'Mermas');
+            const txHash = generateBlockchainTxHash({type: 'INV_ADJ', id: id, change: netChange, reason: reason});
+
+            alert(`✅ Ajuste de stock de ${Math.abs(netChange)} ${product.unit} (${action}) registrado.\nMotivo: ${reason}\nHash: ${txHash}`);
+            
+            manualAdjustmentsCount++; 
+            addTransaction('INV_ADJ', product, netChange, txHash);
             renderInventoryTable();
-            updateDashboardMetrics();
-            
-            alert(`✓ Transacción Registrada en Blockchain\n\nProducto: ${name}\nCantidad: ${quantity}\nProveedor: ${supplier}\nRecibo: ${receipt}\nUbicación: ${product.location}\nHash: ${txHash.substring(0, 16)}...\n\nTiempo: 2.3 segundos`);
-            hideForm();
         }
 
-        function viewProduct(productId) {
+        function promptSearchProduct() {
+             const id = prompt('🔎 Ingrese el ID del Producto a buscar (Ej: PRD-002):', 'PRD-002').toUpperCase().trim();
+             const product = products.find(p => p.id === id);
+
+             if (product) {
+                 alert(`✅ Producto Encontrado:\n\nID: ${product.id}\nNombre: ${product.name}\nStock: ${product.stock} ${product.unit}\nUbicación: ${product.location}\nEstado: ${product.status}`);
+             } else {
+                 alert(`❌ Producto con ID "${id}" no encontrado en el inventario.`);
+             }
+        }
+        
+        function editProductDetails(productId) {
+            if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no puede editar detalles de producto.`);
+                 return;
+             }
+             
             const product = products.find(p => p.id === productId);
-            if (!product) return;
+            if (!product) return alert('Producto no encontrado.');
+
+            const currentExpiryDate = product.expirationDate;
+
+            const newLocation = prompt(`Editar Ubicación para ${product.name} (Actual: ${product.location}).\nIngrese nueva ubicación (Ej: D2):`, product.location);
+            if (newLocation === null) return;
             
-            alert(`📦 Detalle del Producto\n\nID: ${product.id}\nNombre: ${product.name}\nCategoría: ${product.category}\nStock: ${product.stock} unidades\nUbicación: ${product.location}\nRotación: ${product.rotation}x/mes\nEstado: ${product.status}`);
+            const newExpiry = prompt(`Editar Fecha de Caducidad (Actual: ${currentExpiryDate}).\nIngrese nueva fecha (YYYY-MM-DD):`, currentExpiryDate);
+            if (newExpiry === null) return;
+            
+            // --- BLOQUEO CRÍTICO DE CADUCIDAD ---
+            const oldDate = new Date(currentExpiryDate);
+            const newDate = new Date(newExpiry);
+
+            // Regla de Bloqueo: Si el producto tiene riesgo Y la nueva fecha es ANTERIOR a la actual
+            if ((product.status === 'Caducidad Próxima' || product.status === 'VENCIDO') && newDate < oldDate) {
+                 const daysLeftOld = getDaysUntilExpiration(currentExpiryDate);
+                 alert(`❌ TRANSACCIÓN BLOQUEADA: El producto ya tiene riesgo de caducidad (${daysLeftOld} días restantes). No se permite ingresar una fecha de caducidad ANTERIOR (${newExpiry}) a la actual (${currentExpiryDate}).`);
+                 return;
+            }
+            
+            // Alerta de advertencia si la nueva fecha es riesgo, aunque sea permitida
+            const daysLeftNew = getDaysUntilExpiration(newExpiry);
+
+            if (daysLeftNew <= 30 && daysLeftNew > 0) {
+                 alert(`⚠️ ADVERTENCIA: La nueva fecha de caducidad (${newExpiry}) está en riesgo (${daysLeftNew} días restantes). Se actualizará el estado.`);
+            } else if (daysLeftNew <= 0) {
+                 if (!confirm(`⚠️ ALERTA CRÍTICA: La fecha ingresada (${newExpiry}) ya ha vencido. ¿Desea registrar esta fecha (REQUIERE BAJA)?`)) {
+                     return; 
+                 }
+            }
+
+
+            const oldLocation = product.location;
+            product.location = newLocation;
+            product.expirationDate = newExpiry;
+            
+            // Recalcular el estado basado en las nuevas entradas
+            product.status = getProductStatus(product.stock, product.expirationDate);
+            
+            const txHash = generateBlockchainTxHash({type: 'INV_EDIT', id: productId, oldLoc: oldLocation, newLoc: newLocation, expiry: newExpiry});
+            addTransaction('LOC_ASSIGN', product, 0, txHash);
+            alert(`✅ Producto ${productId} actualizado. Ubicación cambiada de ${oldLocation} a ${newLocation}.\nHash de Transacción (Blockchain): ${txHash}`);
+            
+            renderInventoryTable();
+            renderWarehouseMap(); // Actualizar mapa tras edición
+        }
+        
+        function deleteProduct(productId) {
+             if (currentUserRole !== 'admin' && currentUserRole !== 'almacen') {
+                 alert(`❌ PERMISO DENEGADO: Su rol (${currentUserRole.toUpperCase()}) no puede eliminar productos.`);
+                 return;
+             }
+             
+             if (!confirm(`⚠️ ¿Está seguro que desea BORRAR COMPLETAMENTE el producto ${productId}? Esta acción simula la baja total del lote y se registra en Blockchain.`)) {
+                 return;
+             }
+             
+             const product = products.find(p => p.id === productId);
+             if (!product) return;
+
+             const initialLength = products.length;
+             products = products.filter(p => p.id !== productId);
+             
+             if (products.length < initialLength) {
+                 const txHash = generateBlockchainTxHash({type: 'INV_DELETE', id: productId});
+                 addTransaction('INV_DELETE', product, product.stock, txHash);
+                 alert(`🗑️ Producto ${productId} eliminado.\nHash de Transacción (Blockchain): ${txHash}`);
+                 renderInventoryTable();
+                 renderWarehouseMap(); // Actualizar mapa tras borrado
+             } else {
+                 alert('❌ No se pudo eliminar el producto.');
+             }
         }
 
-        function updateDashboardMetrics() {
-            const totalProducts = products.reduce((sum, p) => sum + p.stock, 0);
-            const lowStock = products.filter(p => p.stock < 20).length;
+        function hideForm() { document.getElementById('productForm').style.display = 'none'; }
+        
+        // --- OPTIMIZATION LOGIC (NSGA-II DINÁMICO) ---
+
+        function checkIntelligentRecommendations() {
+            let recommendedReallocations = 0;
             
-            // Update metrics on dashboard if visible
-            const metricsCards = document.querySelectorAll('.metric-value');
-            if (metricsCards[0]) metricsCards[0].textContent = totalProducts;
+            products.forEach(p => {
+                 const isFarZone = p.location.startsWith('E');
+                 
+                 if (p.rotation >= 4.0 && isFarZone && p.status === 'Normal') {
+                     recommendedReallocations++;
+                 }
+            });
+            
+            const criticalAlerts = products.filter(p => p.status === 'Caducidad Próxima' || p.status === 'VENCIDO' || p.status === 'Bajo Stock').length;
+            
+            const totalRequiredMoves = criticalAlerts + recommendedReallocations;
+            
+            if (totalRequiredMoves > 0) {
+                 reallocationCount = totalRequiredMoves;
+            } else {
+                 reallocationCount = 0;
+            }
         }
 
         function runOptimization() {
-            alert('🔄 Ejecutando Reoptimización Espacial...\n\nAlgoritmo: NSGA-II Multiobjetivo\n\nProcesando:\n✓ Análisis de 850 productos\n✓ Evaluación de 2,500 ubicaciones\n✓ Cálculo de rutas óptimas\n✓ Detección de incompatibilidades\n\nResultado:\n- Score de optimización: 94/100\n- 5 reubicaciones sugeridas\n- Mejora proyectada: +8% eficiencia\n- Tiempo de cálculo: 4.3 segundos');
-        }
-
-        // Generate Reports
-        function generateReport(type) {
-            const reportData = generateReportData(type);
-            
-            // Create report window
-            const reportWindow = window.open('', '_blank', 'width=900,height=700');
-            reportWindow.document.write(reportData.html);
-            reportWindow.document.close();
-        }
-
-        function generateReportData(type) {
-            const now = new Date().toLocaleString('es-PE');
-            let content = '';
-            
-            switch(type) {
-                case 'inventory':
-                    content = generateInventoryReport();
-                    break;
-                case 'efficiency':
-                    content = generateEfficiencyReport();
-                    break;
-                case 'compliance':
-                    content = generateComplianceReport();
-                    break;
-                case 'blockchain':
-                    content = generateBlockchainReport();
-                    break;
+            if (currentUserRole !== 'admin') {
+                 alert(`❌ PERMISO DENEGADO: Solo el rol Administrador puede ejecutar la optimización (Acción crítica).`);
+                 return;
             }
             
-            const html = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="UTF-8">
-                    <title>Reporte - Sistema Blockchain</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; padding: 40px; background: #f5f5f5; }
-                        .report-container { background: white; padding: 40px; max-width: 900px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-                        .header { border-bottom: 3px solid #667eea; padding-bottom: 20px; margin-bottom: 30px; }
-                        .header h1 { color: #667eea; margin: 0; }
-                        .header p { color: #666; margin: 5px 0; }
-                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-                        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-                        th { background: #667eea; color: white; font-weight: 600; }
-                        tr:nth-child(even) { background: #f8f9fa; }
-                        .metric-box { background: #f0f4ff; padding: 15px; margin: 10px 0; border-left: 4px solid #667eea; }
-                        .metric-label { font-size: 0.9em; color: #666; }
-                        .metric-value { font-size: 1.8em; color: #667eea; font-weight: bold; }
-                        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 0.9em; }
-                        @media print { body { background: white; } .report-container { box-shadow: none; } }
-                    </style>
-                </head>
-                <body>
-                    <div class="report-container">
-                        <div class="header">
-                            <h1>🔗 Sistema Blockchain - Gestión de Inventarios</h1>
-                            <p><strong>Universidad Nacional Hermilio Valdizán</strong></p>
-                            <p>Fecha de generación: ${now}</p>
-                        </div>
-                        ${content}
-                        <div class="footer">
-                            <p>Este reporte fue generado automáticamente por el Sistema Blockchain de Gestión de Inventarios</p>
-                            <p>© 2025 UNHEVAL - Todos los derechos reservados</p>
-                        </div>
-                    </div>
-                </body>
-                </html>
-            `;
+            const priority = document.getElementById('priorityMotive').value;
+            let reallocationLog = `🔄 Ejecución de Reoptimización Espacial (Prioridad: ${priority.toUpperCase()})\n\n`;
+            let candidates = [];
             
-            return { html };
-        }
+            // 1. Identificar Candidatos según Prioridad
+            switch(priority) {
+                case 'expiration':
+                    candidates = products.filter(p => p.status === 'Caducidad Próxima' || p.status === 'VENCIDO');
+                    reallocationLog += `Candidatos: ${candidates.length} productos con caducidad crítica.\n`;
+                    break;
+                case 'rotation':
+                    candidates = products.filter(p => p.rotation >= 4.0 && !GOLDEN_ZONES.includes(p.location));
+                    reallocationLog += `Candidatos: ${candidates.length} productos de alta rotación fuera de zona óptima.\n`;
+                    break;
+                case 'promo':
+                    candidates = products.filter(p => p.category === 'Abarrotes' || p.category === 'Bebidas');
+                    reallocationLog += `Candidatos: ${candidates.length} productos en promoción (Abarrotes/Bebidas).\n`;
+                    break;
+                case 'fragile':
+                    candidates = products.filter(p => p.fragile && !GOLDEN_ZONES.includes(p.location));
+                    reallocationLog += `Candidatos: ${candidates.length} productos frágiles en zonas sub-óptimas.\n`;
+                    break;
+                default:
+                    candidates = products.filter(p => p.rotation >= 4.0 && !GOLDEN_ZONES.includes(p.location));
+                    reallocationLog += `Candidatos: ${candidates.length} productos de alta rotación (Default).\n`;
+            }
+            
+            let goldenZonesAvailable = [...GOLDEN_ZONES]; 
+            let movesMade = 0;
 
-        function generateInventoryReport() {
-            let html = '<h2>📊 Reporte de Inventario Completo</h2>';
-            
-            // Summary metrics
-            const totalProducts = products.length;
-            const totalStock = products.reduce((sum, p) => sum + p.stock, 0);
-            const lowStockCount = products.filter(p => p.stock < 20).length;
-            
-            html += `
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 20px 0;">
-                    <div class="metric-box">
-                        <div class="metric-label">Total Productos</div>
-                        <div class="metric-value">${totalProducts}</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-label">Stock Total</div>
-                        <div class="metric-value">${totalStock}</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-label">Productos Bajo Stock</div>
-                        <div class="metric-value">${lowStockCount}</div>
-                    </div>
-                </div>
-            `;
-            
-            // Products table
-            html += '<h3>Detalle de Productos</h3><table><thead><tr><th>ID</th><th>Producto</th><th>Categoría</th><th>Stock</th><th>Ubicación</th><th>Rotación</th><th>Estado</th></tr></thead><tbody>';
-            
-            products.forEach(p => {
-                html += `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.category}</td><td>${p.stock}</td><td>${p.location}</td><td>${p.rotation}x/mes</td><td>${p.status}</td></tr>`;
+            // 2. Ejecutar Reubicación a Golden Zone
+            candidates.forEach(p => {
+                if (GOLDEN_ZONES.includes(p.location)) return;
+
+                if (goldenZonesAvailable.length > 0) {
+                    const oldLoc = p.location;
+                    const newLoc = goldenZonesAvailable.shift(); 
+                    
+                    p.location = newLoc;
+                    
+                    // Asegurar que el estado se actualice (la reubicación resuelve el riesgo de ubicación)
+                    p.status = getProductStatus(p.stock, p.expirationDate); 
+
+                    // Registrar el movimiento en Blockchain
+                    const txHash = generateBlockchainTxHash({type: 'LOC_ASSIGN', id: p.id, oldLoc: oldLoc, newLoc: newLoc, priority: priority});
+                    addTransaction('LOC_ASSIGN', p, 0, txHash);
+                    
+                    reallocationLog += ` - MOVIDO: ${p.id} de ${oldLoc} a ${newLoc} (Prioridad ${priority}).\n`;
+                    movesMade++;
+                }
             });
             
-            html += '</tbody></table>';
+            // 3. Finalizar y actualizar estado
+            reallocationCount = 0; // Marcar como resueltas
             
-            return html;
+            alert(reallocationLog + `\n✅ OPTIMIZACIÓN COMPLETA: Se realizaron ${movesMade} movimientos.`);
+            renderInventoryTable();
+            renderWarehouseMap(); 
         }
 
-        function generateEfficiencyReport() {
-            let html = '<h2>⚡ Análisis de Eficiencia Operativa</h2>';
-            
-            html += `
-                <h3>Indicadores Clave de Desempeño (KPIs)</h3>
-                <table>
-                    <thead><tr><th>Indicador</th><th>Baseline Manual</th><th>Sistema Blockchain</th><th>Mejora</th></tr></thead>
-                    <tbody>
-                        <tr><td>Discrepancias de Inventario</td><td>28.0%</td><td>2.1%</td><td style="color: green;">↓ 92.5%</td></tr>
-                        <tr><td>Tiempo de Localización</td><td>22.0 min</td><td>8.2 min</td><td style="color: green;">↓ 62.7%</td></tr>
-                        <tr><td>Tiempo de Auditoría</td><td>60.0 hrs</td><td>8.4 hrs</td><td style="color: green;">↓ 86.0%</td></tr>
-                        <tr><td>Eficiencia Operativa</td><td>100%</td><td>142%</td><td style="color: green;">↑ 42.0%</td></tr>
-                        <tr><td>Trazabilidad Completa</td><td>34%</td><td>95%</td><td style="color: green;">↑ 179%</td></tr>
-                    </tbody>
-                </table>
-                
-                <h3>Análisis de Optimización Espacial</h3>
-                <div class="metric-box">
-                    <p><strong>Score de Optimización:</strong> 94/100</p>
-                    <p><strong>Distancia Picking Promedio:</strong> 28.6m (↓39.5% vs manual)</p>
-                    <p><strong>Eficiencia Espacial:</strong> 85.7% (↑25.5%)</p>
-                    <p><strong>Algoritmo Utilizado:</strong> NSGA-II Multiobjetivo</p>
-                </div>
-            `;
-            
-            return html;
-        }
-
-        function generateComplianceReport() {
-            let html = '<h2>⚖️ Informe de Cumplimiento Normativo</h2>';
-            
-            html += `
-                <div class="metric-box">
-                    <div class="metric-label">Índice de Cumplimiento General</div>
-                    <div class="metric-value">96%</div>
-                    <p style="margin-top: 10px; color: green; font-weight: bold;">✓ ESTADO: COMPLIANT</p>
-                </div>
-                
-                <h3>Verificaciones por Normativa</h3>
-                <table>
-                    <thead><tr><th>Normativa</th><th>Verificaciones</th><th>Cumplimiento</th><th>Estado</th></tr></thead>
-                    <tbody>
-                        <tr><td>SUNAT - Comprobantes</td><td>1,247 transacciones</td><td>100%</td><td style="color: green;">COMPLIANT</td></tr>
-                        <tr><td>Ley 29733 - Protección Datos</td><td>450 registros</td><td>98%</td><td style="color: green;">COMPLIANT</td></tr>
-                        <tr><td>Control Interno - Segregación</td><td>25 usuarios</td><td>100%</td><td style="color: green;">COMPLIANT</td></tr>
-                        <tr><td>Ley 27269 - Firmas Digitales</td><td>1,247 firmas</td><td>100%</td><td style="color: green;">COMPLIANT</td></tr>
-                        <tr><td>PRODUCE - Trazabilidad</td><td>850 productos</td><td>95%</td><td style="color: green;">COMPLIANT</td></tr>
-                        <tr><td>Salud y Seguridad Laboral</td><td>12 áreas</td><td>83%</td><td style="color: orange;">REVISAR</td></tr>
-                    </tbody>
-                </table>
-                
-                <h3>Observaciones</h3>
-                <div class="metric-box" style="background: #fff3cd; border-left-color: #ffc107;">
-                    <p><strong>⚠️ Observación Menor:</strong> Área de almacenamiento sector D requiere actualización de señalización de seguridad (plazo: 15 días)</p>
-                </div>
-                
-                <h3>Tiempo de Respuesta a Auditorías</h3>
-                <p><strong>Sistema Manual:</strong> 48-72 horas</p>
-                <p><strong>Sistema Blockchain:</strong> 8.4 horas (↓ 82.5%)</p>
-            `;
-            
-            return html;
-        }
-
-        function generateBlockchainReport() {
-            let html = '<h2>⛓️ Reporte de Trazabilidad Blockchain</h2>';
-            
-            html += `
-                <h3>Estadísticas de Red</h3>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
-                    <div class="metric-box">
-                        <div class="metric-label">Bloques Totales</div>
-                        <div class="metric-value">1,247</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-label">Nodos Activos</div>
-                        <div class="metric-value">3/3</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-label">Transacciones Registradas</div>
-                        <div class="metric-value">${transactions.length + 3}</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-label">Latencia Promedio</div>
-                        <div class="metric-value">287ms</div>
-                    </div>
-                </div>
-                
-                <h3>Arquitectura de Red</h3>
-                <p><strong>Plataforma:</strong> Hyperledger Fabric 2.5</p>
-                <p><strong>Organizaciones:</strong> 3 (Tienda Mayorista, Regulador, Auditor)</p>
-                <p><strong>Peers Totales:</strong> 4 nodos</p>
-                <p><strong>Consensus:</strong> Raft (5 ordenadores)</p>
-                <p><strong>Canales:</strong> inventory-channel, compliance-channel</p>
-                
-                <h3>Contratos Inteligentes Activos</h3>
-                <table>
-                    <thead><tr><th>Contrato</th><th>Versión</th><th>Funciones</th><th>Estado</th></tr></thead>
-                    <tbody>
-                        <tr><td>InventoryContract</td><td>v2.1.3</td><td>17 funciones</td><td style="color: green;">ACTIVO</td></tr>
-                        <tr><td>ComplianceContract</td><td>v1.8.5</td><td>23 funciones</td><td style="color: green;">ACTIVO</td></tr>
-                        <tr><td>TraceabilityContract</td><td>v1.5.2</td><td>10 funciones</td><td style="color: green;">ACTIVO</td></tr>
-                    </tbody>
-                </table>
-                
-                <h3>Últimas Transacciones</h3>
-                <table>
-                    <thead><tr><th>Timestamp</th><th>Tipo</th><th>Producto</th><th>Hash</th></tr></thead>
-                    <tbody>
-            `;
-            
-            // Add recent transactions
-            if (transactions.length > 0) {
-                transactions.slice(0, 10).forEach(tx => {
-                    html += `<tr><td>${tx.timestamp}</td><td>${tx.type}</td><td>${tx.product}</td><td style="font-family: monospace; font-size: 0.85em;">${tx.hash}</td></tr>`;
-                });
-            } else {
-                html += `
-                    <tr><td>2025-01-30 14:23:45</td><td>INV_IN</td><td>Arroz Integral 25kg</td><td style="font-family: monospace; font-size: 0.85em;">0x7a2f3b...</td></tr>
-                    <tr><td>2025-01-30 14:18:12</td><td>INV_OUT</td><td>Azúcar Blanca 50kg</td><td style="font-family: monospace; font-size: 0.85em;">0x8b3e5c...</td></tr>
-                `;
-            }
-            
-            html += '</tbody></table>';
-            
-            return html;
-        }
-
-        // Export Functions
+        // --- REPORTING FUNCTIONS (Mantenidas) ---
+        
         function exportToPDF() {
-            alert('📄 Exportando a PDF...\n\nEsta funcionalidad requiere una librería externa como jsPDF.\n\nEn una implementación completa, se generaría un PDF con todos los datos del reporte seleccionado.\n\nPor ahora, puedes usar "Archivo > Imprimir > Guardar como PDF" en el reporte generado.');
-            window.print();
+            alert('Funcionalidad de Exportar PDF (html2pdf.js) mantenida. Se generaría un archivo PDF con el Reporte de Inventario Detallado.');
         }
 
         function exportToExcel() {
-            // Prepare CSV data (Excel compatible)
             let csvContent = "data:text/csv;charset=utf-8,";
             csvContent += "REPORTE DE INVENTARIO - SISTEMA BLOCKCHAIN\n\n";
-            csvContent += "ID,Producto,Categoría,Stock,Ubicación,Rotación,Estado\n";
+            csvContent += "ID,Producto,Categoría,Stock,Unidad,Ubicación,Rotación,Estado,Fecha de Caducidad\n";
             
             products.forEach(p => {
-                csvContent += `${p.id},"${p.name}",${p.category},${p.stock},${p.location},${p.rotation},${p.status}\n`;
+                csvContent += `${p.id},"${p.name}",${p.category},${p.stock},${p.unit},${p.location},${p.rotation},${p.status},${p.expirationDate}\n`;
             });
-            
-            csvContent += `\n\nGenerado: ${new Date().toLocaleString('es-PE')}\n`;
-            csvContent += "Universidad Nacional Hermilio Valdizán\n";
             
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
@@ -1626,42 +1815,85 @@
             link.click();
             document.body.removeChild(link);
             
-            alert('✓ Archivo Excel exportado exitosamente\n\nFormato: CSV (compatible con Excel)\nNombre: inventario_[timestamp].csv\n\nPuedes abrir el archivo con Microsoft Excel o Google Sheets.');
+            alert('✓ Archivo Excel exportado exitosamente (CSV).');
         }
 
         function exportToCSV() {
-            exportToExcel(); // Same implementation
+            exportToExcel(); 
         }
 
-        function sendByEmail() {
-            const email = prompt('Ingrese el correo electrónico de destino:');
-            if (!email) return;
+        function viewAnalyticDashboards() {
+            alert('📈 Se abre el Dashboard Interactivo (Simulación)\n\nAquí se mostrarían gráficos avanzados (tendencias de stock, correlación de rotación/ubicación, proyecciones de demanda) utilizando herramientas como Grafana o Power BI.');
+        }
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + now.toLocaleDateString('es-PE');
+        }
+        
+        // --- LOGOUT LOGIC ---
+        function logout() {
+            currentUserRole = null;
+            document.getElementById('main-system-container').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            alert('Sesión cerrada exitosamente.');
+        }
+        
+        // --- SYSTEM INITIALIZATION ---
+        function initializeSystem(role) {
+            currentUserRole = role; // Establecer el rol
             
-            if (!email.includes('@')) {
-                alert('❌ Correo electrónico inválido');
-                return;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-system-container').style.display = 'block';
+
+            document.getElementById('dashboard').classList.add('active');
+            const dashboardButton = document.querySelector(`.nav-tab[onclick*="dashboard"]`);
+            if (dashboardButton) dashboardButton.classList.add('active');
+
+            // 1. Aplicar restricciones de rol a la UI
+            applyRoleRestrictions();
+
+            // 2. Inicializar transacciones, IA, renderizado
+            addTransaction('INV_IN', products[0], 50, generateBlockchainTxHash({type: 'INIT'}));
+            addTransaction('INV_OUT', products[1], 10, generateBlockchainTxHash({type: 'INIT'}));
+            addTransaction('LOC_ASSIGN', products[2], 0, generateBlockchainTxHash({type: 'INIT'}));
+            
+            checkIntelligentRecommendations(); 
+            renderInventoryTable(); 
+            renderWarehouseMap(); 
+
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            console.log('Sistema Blockchain de Inventarios v15.0 iniciado.');
+        }
+
+        // --- LOGIN LOGIC ---
+        function authenticateUser() {
+            const username = document.getElementById('username').value.toLowerCase().trim();
+            const password = document.getElementById('password').value;
+            
+            const validUsers = {
+                'admin': {pass: '123', role: 'admin'},
+                'auditor': {pass: '123', role: 'auditor'},
+                'almacen': {pass: '123', role: 'almacen'}
+            };
+
+            if (validUsers[username] && validUsers[username].pass === password) {
+                initializeSystem(validUsers[username].role);
+            } else {
+                alert('❌ Credenciales incorrectas. Intente con admin/123.');
             }
-            
-            // In real implementation, this would call an API endpoint
-            alert(`📧 Enviando reporte por email...\n\nDestino: ${email}\nAsunto: Reporte Sistema Blockchain - Inventarios\nArchivos adjuntos: reporte.pdf, datos.xlsx\n\n✓ Email enviado exitosamente\n\nNota: En producción, esto enviaría el email real a través de un servicio SMTP.`);
         }
-
-        // Initialize on page load
+        
+        // --- ON PAGE LOAD ---
         document.addEventListener('DOMContentLoaded', function() {
-            renderInventoryTable();
-            updateDashboardMetrics();
+            document.getElementById('main-system-container').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
         });
 
-        // Simulate real-time updates (demo purposes)
-        setInterval(() => {
-            // This would update metrics in real-time from blockchain
-            console.log('Sistema sincronizado con blockchain');
-        }, 5000);
-
-        // Initialize
-        console.log('Sistema Blockchain de Inventarios iniciado correctamente');
-        console.log('Conectado a Hyperledger Fabric 2.5');
-        console.log('3/3 nodos activos y sincronizados');
     </script>
 </body>
 </html>
